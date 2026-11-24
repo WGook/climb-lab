@@ -1,0 +1,2 @@
+import globals from 'globals';
+export default [{ignores:['dist/**','node_modules/**','public/**','scripts/worker.template.js']},{files:['src/**/*.js','scripts/*.mjs','tests/*.mjs'],languageOptions:{ecmaVersion:2023,sourceType:'module',globals:{...globals.browser,...globals.node}},rules:{'no-undef':'error','no-unreachable':'error','no-dupe-keys':'error','no-constant-binary-expression':'error','no-fallthrough':'error','valid-typeof':'error'}}];

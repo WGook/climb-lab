@@ -1,0 +1,84 @@
+{
+  "bottom": {
+    "frames": 120,
+    "bytes": 78815,
+    "minPixel": [
+      121,
+      55
+    ],
+    "maxPixel": [
+      447,
+      689
+    ],
+    "floorMinMm": -4.5,
+    "maxMeshStepMm": 35.2,
+    "webmBytes": 183536,
+    "posterBytes": 10294
+  },
+  "wind": {
+    "frames": 144,
+    "bytes": 185052,
+    "minPixel": [
+      146,
+      80
+    ],
+    "maxPixel": [
+      512,
+      688
+    ],
+    "floorMinMm": -4.5,
+    "maxMeshStepMm": 20.9,
+    "webmBytes": 242303,
+    "posterBytes": 10944
+  },
+  "oneswing": {
+    "frames": 72,
+    "bytes": 106973,
+    "minPixel": [
+      141,
+      89
+    ],
+    "maxPixel": [
+      523,
+      672
+    ],
+    "floorMinMm": 1.4,
+    "maxMeshStepMm": 87.6,
+    "webmBytes": 114010,
+    "posterBytes": 7692
+  },
+  "tgu": {
+    "frames": 648,
+    "bytes": 797220,
+    "minPixel": [
+      64,
+      28
+    ],
+    "maxPixel": [
+      522,
+      689
+    ],
+    "floorMinMm": -4.6,
+    "maxMeshStepMm": 150.5,
+    "webmBytes": 1138945,
+    "posterBytes": 8542
+  },
+  "halo": {
+    "frames": 192,
+    "bytes": 214872,
+    "minPixel": [
+      150,
+      28
+    ],
+    "maxPixel": [
+      421,
+      694
+    ],
+    "floorMinMm": 1.4,
+    "maxMeshStepMm": 63.4,
+    "handArmToHeadSampleMm": 12.0,
+    "plateToHeadSampleMm": 74.5,
+    "webmBytes": 319138,
+    "posterBytes": 10168
+  }
+}
