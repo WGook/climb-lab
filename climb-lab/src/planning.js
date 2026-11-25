@@ -1,4 +1,5 @@
 import {buildPlan,exerciseById} from './domain.js';
+import {programLoadKey} from './load-targets.js';
 const selections=new Map();
 export function planSettings(id){
  if(selections.has(id))return selections.get(id);
@@ -14,7 +15,16 @@ export function readiness(prefs){
  return Array.isArray(prefs.readiness)?prefs.readiness:[prefs.readiness||'정상'];
 }
 export const availableBudget=prefs=>[40,50,60].includes(+prefs.timeBudget)?+prefs.timeBudget:60;
-export function todayPlan(id,prefs){return buildPlan(id,{...planSettings(id),budget:availableBudget(prefs),readiness:readiness(prefs)});}
+export function applyProgramLoads(plan,prefs){
+ if(prefs.programLoads){
+  for(const block of plan.blocks)for(const p of block.prescriptions){
+   const load=prefs.programLoads[programLoadKey(p)];
+   if(load)p.targetLoad={...load};
+  }
+ }
+ return plan;
+}
+export function todayPlan(id,prefs){return applyProgramLoads(buildPlan(id,{...planSettings(id),budget:availableBudget(prefs),readiness:readiness(prefs)}),prefs);}
 export function compatibleSlots(exId,prefs){
  const slots=[];
  for(const id of ['A','B','C']){

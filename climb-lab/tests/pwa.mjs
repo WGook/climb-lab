@@ -55,6 +55,16 @@ for(const engine of [chromium,webkit]){
  }
  await page.goto(base+'#settings');await row.getByRole('button',{name:'저장 해제'}).click();await row.getByRole('button',{name:'저장',exact:true}).waitFor();
  assert.equal(await page.evaluate(async src=>!!(await caches.match(src)),clip.src),false);
- assert.deepEqual(errors,[]);console.log(engine.name(),b.version(),core.length+' cached core resources, offline reload/library, MP4 range and removal passed');await ctx.close();
+ await page.goto(base+'#exercise/bench');
+ await page.locator('[data-add-personal]').click();
+ await page.locator('[name="groupName"]').fill('오프라인 근력');
+ await page.locator('[data-save-custom]').click();
+ await page.locator('[data-custom-start]').click();
+ await page.locator('#set-input [name="reps"]').fill('7');
+ await page.locator('[data-a="complete"]').click();
+ await page.reload();
+ await page.locator('[data-session-name]').waitFor();
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('climblab-athlete-v2')).active.setLogs.at(-1).reps),7);
+ assert.deepEqual(errors,[]);console.log(engine.name(),b.version(),core.length+' cached core resources, offline personal group/set log, MP4 range and removal passed');await ctx.close();
  }finally{await b.close();if(origin&&origin.exitCode===null&&!origin.killed)origin.kill();}
 }

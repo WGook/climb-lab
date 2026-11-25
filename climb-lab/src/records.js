@@ -1,11 +1,15 @@
 import { exerciseById } from './domain.js';
-import { readStore,doneCount,reopenSession,updateHistory,deleteHistory,rawBackup,preImportBackup,
+import { readStore,doneCount,stepDone,elapsedMs,reopenSession,updateHistory,deleteHistory,rawBackup,preImportBackup,
   exportCsv,importBackup,clearLocal,storageWarning,updatePrefs } from './athlete.js';
 import { esc,icon,notify,modal,dateText } from './ui.js';
+import { targetLoadLabel } from './load-targets.js';
 
 const statusText={completed:'완료',adjusted:'조정 완료',partial:'부분 수행'};
 const loadTypes={bodyweight:'맨몸',external:'외부',added:'가중',assisted:'보조',none:'미기록'};
 const loadLabel=l=>l.loadValue!=null?loadTypes[l.loadType]+' '+l.loadValue+' '+l.loadUnit:l.loadType==='bodyweight'?'맨몸':'—';
+export function sessionName(session) {
+  return session.plan?.kind==='custom' ? session.plan.name : 'GROUP '+session.routineId;
+}
 const elapsed=s=>s<60?Math.floor(s)+'초':Math.floor(s/60)+'분'+(s%60?' '+Math.floor(s%60)+'초':'');
 const dateTime=at=>new Intl.DateTimeFormat('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(at);
 const dateStamp=()=>new Date().toISOString().slice(0,10);
@@ -45,8 +49,8 @@ function files(root,refresh) {
       const file=el.files[0];el.value='';
       if(file.size>24e6)throw new Error('24 MB 이하의 JSON 백업을 선택해 주세요.');
       const raw=await file.text();
-      confirmBox('백업을 복원할까요?','설정을 복원하고 새 세션을 추가합니다. 중복 세션과 현재 진행 중인 세션은 기기의 기록을 유지합니다. 복원 직전 백업은 설정에서 다운로드할 수 있습니다.','복원',()=>{
-        const n=importBackup(raw);refresh();notify(n+'개 세션을 추가했습니다.');
+      confirmBox('백업을 복원할까요?','개인 그룹과 세션 기록을 병합하고 설정을 복원합니다. 복원 직전 백업은 설정에서 다운로드할 수 있습니다.','복원',()=>{
+        const n=importBackup(raw);refresh();notify('백업을 복원했습니다. 추가한 세션 '+n+'개');
       });
     }catch(e){notify(e.message);}
   }
@@ -66,17 +70,31 @@ function trends(history,id,rpe) {
 }
 function historyDetail(h,draw,ctx){
   const counts=doneCount(h);
+  const wodResults=h.plan.blocks.filter(b=>b.type==='wod').map(b=>{
+    const steps=h.steps.filter(p=>p.blockId===b.id);
+    const done=steps.filter(p=>stepDone(h,p)).length;
+    const timer=h.wodClocks?.[b.id];
+    const measured=timer && (timer.clock.elapsed>0 || timer.finishedAt!=null);
+    const time=measured?elapsed(Math.floor(elapsedMs(timer.clock,h.endAt)/1000)):'시간 미기록';
+    return '<div class="w-wod-result" data-wod-result><b>'+esc(b.title)+' · '+esc(time)+'</b><small>'+
+      (done===steps.length?'전 라운드 완료':'부분 수행')+' · '+done+' / '+steps.length+'세트'+
+      (b.timeCapSec?' · 타임캡 '+esc(elapsed(b.timeCapSec)):'')+'</small></div>';
+  }).join('');
   const list=h.setLogs.length?h.setLogs.map(l=>{
     const m=l.metrics||{},side=l.side==='both'?'':l.side==='left'?' · 좌':' · 우';
     const details=[loadLabel(l),l.reps!=null?l.reps+'회':'',l.rpeActual!=null?'RPE '+l.rpeActual:'',
       l.durationSec!=null?elapsed(l.durationSec):'',l.restActualSec!=null?'휴식 '+elapsed(l.restActualSec):'',l.qualityFlag].filter(v=>v && v!=='—').join(' · ');
     const perf=Object.entries({velocityMean:'평균 속도 (m/s)',velocityPeak:'최고 속도 (m/s)',velocityLoss:'속도 감소율 (%)',gct:'접촉 시간 (초)',jumpHeight:'점프 높이 (cm)',watts:'출력 (W)',device:'기기',conditions:'측정 조건',metricType:'측정 구간'}).filter(([k])=>m[k]!=null).map(([k,v])=>v+' '+m[k]).join(' · ');
+    const rx=l.prescription,planned=h.plan.kind==='custom'||Boolean(rx?.targetLoad);
+    const targets=planned&&rx?['목표 '+rx.label,rx.targetLoad?'중량 '+targetLoadLabel(rx.targetLoad):'',rx.rpeMin!=null?'RPE '+String(rx.rpeLabel).replace(/^RPE\s*/i,''):''].filter(Boolean).join(' · '):'';
     return '<li><div><b>'+esc(exerciseById[l.exerciseId]?.nameKo)+'</b><small>'+l.setNo+'세트'+side+'</small>'+
-      (details?'<p>'+esc(details)+'</p>':'')+(perf?'<p>'+esc(perf)+'</p>':'')+(l.notes?'<p>'+esc(l.notes)+'</p>':'')+
+      (targets?'<p class="w-log-target">'+esc(targets)+'</p>':'')+
+      (details?'<p>'+(planned?'실제 ':'')+esc(details)+'</p>':'')+(perf?'<p>'+esc(perf)+'</p>':'')+(l.notes?'<p>'+esc(l.notes)+'</p>':'')+
       '</div><button class="w-btn w-mini" data-log="'+esc(l.id)+'" aria-label="'+esc(exerciseById[l.exerciseId]?.nameKo)+' '+l.setNo+'세트 수정">수정</button></li>';
   }).join(''):'<li>저장한 세트가 없습니다.</li>';
-  modal('GROUP '+h.routineId+' · 세션 기록','<div class="w-dialog"><p class="w-muted">'+esc(dateTime(h.startAt))+' · '+statusText[h.status]+' · '+elapsed(h.actualDuration)+'</p>'+
+  modal(sessionName(h)+' · 세션 기록','<div class="w-dialog"><p class="w-muted">'+esc(dateTime(h.startAt))+' · '+statusText[h.status]+' · '+elapsed(h.actualDuration)+'</p>'+
     '<p>'+counts+' / '+h.steps.length+'세트 완료'+(h.sessionRpe!=null?' · 세션 RPE '+esc(h.sessionRpe):'')+'</p>'+
+    wodResults+
     (h.readinessNotes?'<p class="w-note">훈련 전 · '+esc(h.readinessNotes)+'</p>':'')+(h.afterNotes?'<p class="w-note">훈련 후 · '+esc(h.afterNotes)+'</p>':'')+
     (h.userNotes?'<p>'+esc(h.userNotes)+'</p>':'')+(h.changes.length?'<details class="w-extra"><summary>세션 중 변경 '+h.changes.length+'건</summary>'+
       h.changes.map(c=>'<p>'+esc(c.from)+' → '+esc(c.to)+'</p>').join('')+'</details>':'')+
@@ -107,6 +125,8 @@ export function renderHistory(root,ctx) {
   let group='',exercise='',rpe='';
   function draw(){
     const s=readStore(),list=s.history.filter(h=>!group || h.routineId===group);
+    const groups=new Map([['A','GROUP A'],['B','GROUP B'],['C','GROUP C']]);
+    for(const h of s.history)if(!groups.has(h.routineId))groups.set(h.routineId,sessionName(h));
     const ids=[...new Set(list.flatMap(h=>h.setLogs.map(l=>l.exerciseId)))].sort((a,b)=>exerciseById[a].nameKo.localeCompare(exerciseById[b].nameKo,'ko'));
     if(!ids.includes(exercise))exercise=ids[0]||'';
     const rpes=[...new Set(list.flatMap(h=>h.setLogs.filter(l=>l.exerciseId===exercise&&l.rpeActual!=null).map(l=>l.rpeActual)))].sort((a,b)=>a-b);
@@ -114,12 +134,17 @@ export function renderHistory(root,ctx) {
     root.innerHTML='<section class="wt-page"><div class="w-heading"><div><span class="w-eyebrow">TRAINING LOG</span><h1>훈련 기록</h1></div></div>'+
       (storageWarning()?'<p role="alert" class="w-note">'+esc(storageWarning())+'</p>':'')+
       (s.history.length?'<div class="w-stats"><div><small>전체 세션</small><b>'+s.history.length+'<em>회</em></b></div><div><small>훈련 시간</small><b>'+Math.round(s.history.reduce((n,h)=>n+h.actualDuration,0)/60)+'<em>분</em></b></div><div><small>완료한 세트</small><b>'+s.history.reduce((n,h)=>n+doneCount(h),0)+'<em>세트</em></b></div></div>':'')+
-      (s.history.length?'<div class="wt-card"><div class="w-between"><h2>세션 이력</h2><label class="w-inline-label">그룹<select data-group>'+[['','전체'],['A','GROUP A'],['B','GROUP B'],['C','GROUP C']].map(([v,l])=>opt(v,l,group)).join('')+'</select></label></div>'+
-      '<div class="w-group-history">'+['A','B','C'].map(g=>{
+      (s.history.length?'<div class="wt-card"><div class="w-between"><h2>세션 이력</h2><label class="w-inline-label">그룹<select data-group>'+[['','전체'],...groups].map(([v,l])=>opt(v,l,group)).join('')+'</select></label></div>'+
+      '<div class="w-group-history">'+[...groups].map(([g,name])=>{
         const sessions=s.history.filter(h=>h.routineId===g);
         const last=sessions.find(h=>h.status!=='partial');
-        return '<div><b>GROUP '+g+' · '+sessions.length+'회</b><small>'+esc(last?'최근 완료 '+dateText(last.endAt):'완료 기록 없음')+'</small></div>';
-      }).join('')+'</div><div class="w-history-list">'+(list.length?list.map(h=>'<button class="w-history-item" data-record="'+esc(h.id)+'"><b class="w-group g-'+h.routineId+'">'+h.routineId+'</b><span><strong>'+esc(dateText(h.startAt))+'</strong><small>'+statusText[h.status]+' · '+elapsed(h.actualDuration)+' · '+doneCount(h)+' / '+h.steps.length+'세트</small></span>'+icon('chev',18)+'</button>').join(''):'<p class="w-note">이 그룹의 기록이 없습니다.</p>')+'</div></div>':
+        return '<div><b>'+esc(name)+' · '+sessions.length+'회</b><small>'+esc(last?'최근 완료 '+dateText(last.endAt):'완료 기록 없음')+'</small></div>';
+      }).join('')+'</div><div class="w-history-list">'+(list.length?list.map(h=>{
+        const custom=h.plan.kind==='custom';
+        const badge=custom?icon('layers',18):esc(h.routineId);
+        const name=custom?esc(sessionName(h))+' · ':'';
+        return '<button class="w-history-item" data-record="'+esc(h.id)+'"><b class="w-group g-'+(custom?'personal':esc(h.routineId))+'">'+badge+'</b><span><strong>'+name+esc(dateText(h.startAt))+'</strong><small>'+statusText[h.status]+' · '+elapsed(h.actualDuration)+' · '+doneCount(h)+' / '+h.steps.length+'세트</small></span>'+icon('chev',18)+'</button>';
+      }).join(''):'<p class="w-note">이 그룹의 기록이 없습니다.</p>')+'</div></div>':
       '<article class="wt-card w-empty"><span class="w-empty-symbol">'+icon('history',34)+'</span><h2>아직 훈련 기록이 없습니다</h2><p>세션을 마치면 수행한 세트와 중량, RPE를 여기에서 확인할 수 있습니다.</p>'+btn('start','프로그램 선택 '+icon('arrow',16),'w-primary')+'</article>')+
       (ids.length?'<article class="wt-card"><h2>운동별 변화</h2><div class="w-fields">'+optField('trendExercise','운동',ids.map(id=>[id,exerciseById[id].nameKo]),exercise)+optField('trendRpe','같은 RPE 비교',[['','모든 RPE'],...rpes.map(v=>[v,'RPE '+v])],rpe)+'</div>'+trends(list,exercise,rpe)+'</article>':'')+
       '<article class="wt-card"><h3>기록 내보내기 및 복원</h3><p class="w-note">JSON에는 설정과 진행 중인 세션이 포함됩니다. CSV는 세트별 분석에 사용하세요.</p>'+backupButtons()+'</article></section>';

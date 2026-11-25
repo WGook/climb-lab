@@ -294,7 +294,8 @@ export function buildPlan(groupId,{budget=60,choices={},gates={},straightBlocks=
 export function sequence(plan) {
   const steps=[];
   for (const block of plan.blocks) {
-    const grouped=['superset','circuit'].includes(block.type);
+    const grouped=['superset','circuit','wod'].includes(block.type);
+    const firstStep=steps.length;
     const add=(p,setNo,restAfterSec)=>{
       steps.push({...p,blockId:block.id,blockTitle:block.title,blockType:block.type,setNo,round:setNo,restAfterSec});
     };
@@ -312,6 +313,7 @@ export function sequence(plan) {
         for (let set=1;set<=p.sets;set++) add(p,set,p.restMinSec);
       }
     }
+    if (plan.kind==='custom' && steps.length>firstStep) steps.at(-1).restAfterSec=0;
   }
   return steps;
 }
