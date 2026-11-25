@@ -1,3 +1,4 @@
+import {referenceBadge} from './exercise-notes.js';
 import {exercises,exerciseById,routines,recommend} from './domain.js';
 import {readStore,updatePrefs} from './athlete.js';
 import {dayKey,readiness,availableBudget,todayPlan} from './planning.js';
@@ -16,9 +17,9 @@ export const studySrc=id=>studyIds.includes(id)?'./media/'+id+'-study.webp':null
 export const readyOptions=['정상','전완·이두 피로','무릎 불편','엘보 불편','수면 부족·전신 피로','다음 날 강한 클라이밍','장비 제한'];
 const readyMessages={'전완·이두 피로':'악력 부담이 적은 그룹 C를 우선하고 상체 보강량을 줄이세요.','무릎 불편':'점프와 불편을 유발하는 동작은 보류하세요. 무릎 접촉이 부담스러우면 대체 동작을 선택하세요.','엘보 불편':'당기기와 스윙, 캐리의 악력 부하를 확인하고 불편한 동작을 건너뛰세요.','수면 부족·전신 피로':'오늘은 쉬어도 순환 순서가 유지됩니다. 운동한다면 보강량을 줄이세요.','다음 날 강한 클라이밍':'다음 클라이밍에 맞춰 짧은 세션을 선택하거나 휴식을 취하세요.','장비 제한':'프로그램에서 사용할 수 있는 기구로 운동을 교체하세요.'};
 export const budgetSelect=(budget)=>'<div class="budget-choices" role="group" aria-label="운동 가능 시간">'+[40,50,60].map(n=>'<button type="button" data-budget="'+n+'" aria-pressed="'+(budget===n)+'" class="'+(budget===n?'selected':'')+'">'+n+'분</button>').join('')+'</div>';
-export function libraryCard(ex,favorites,poster,english=false){
+export function libraryCard(ex,favorites,poster,english=false,note){
  const img=studyIds.includes(ex.id)?'./media/'+ex.id+'-card.webp':poster;
- return '<article class="exercise-card"><a class="exercise-preview" href="#exercise/'+ex.id+'" aria-label="'+esc(ex.nameKo)+' 상세">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<span class="no-preview">'+icon('book',26)+'<small>동작 가이드</small></span>')+'</a><button class="save-ex '+(favorites.includes(ex.id)?'saved':'')+'" data-favorite="'+ex.id+'" aria-pressed="'+favorites.includes(ex.id)+'" aria-label="'+esc(ex.nameKo)+' 즐겨찾기">'+icon('bookmark',16)+'</button><a class="ex-info" href="#exercise/'+ex.id+'"><span class="ex-equipment"><i></i>'+esc(ex.equipment)+'</span><strong>'+esc(english?ex.nameEn:ex.nameKo)+'</strong><span>'+esc(english?ex.nameKo:ex.nameEn)+'</span></a></article>';
+ return '<article class="exercise-card"><a class="exercise-preview'+(poster&&!studyIds.includes(ex.id)?' motion-thumb':'')+'" href="#exercise/'+ex.id+'" aria-label="'+esc(ex.nameKo)+' 상세">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<span class="no-preview">'+icon('book',26)+'<small>동작 가이드</small></span>')+'</a>'+referenceBadge(note,ex.nameKo)+'<button class="save-ex '+(favorites.includes(ex.id)?'saved':'')+'" data-favorite="'+ex.id+'" aria-pressed="'+favorites.includes(ex.id)+'" aria-label="'+esc(ex.nameKo)+' 즐겨찾기">'+icon('bookmark',16)+'</button><a class="ex-info" href="#exercise/'+ex.id+'"><span class="ex-equipment"><i></i>'+esc(ex.equipment)+'</span><strong>'+esc(english?ex.nameEn:ex.nameKo)+'</strong><span>'+esc(english?ex.nameKo:ex.nameEn)+'</span></a></article>';
 }
 function groupCard(id){
  const g=groupStyle[id],r=routines[id];
@@ -39,7 +40,7 @@ export function renderDashboard(root,ctx){
  (showReady?'<aside class="readiness-note">'+icon('info',18)+'<p>'+esc(conds.filter(c=>readyMessages[c]).map(c=>readyMessages[c]).join(' '))+'</p></aside>':'')+
  '<div class="section-heading"><h2>훈련 프로그램</h2><div class="group-heading-actions">'+createGroupLink()+'<a href="#program/'+recommended+'">전체 보기 '+icon('arrow',14)+'</a></div></div><div class="group-grid">'+['A','B','C'].map(groupCard).join('')+'</div>'+
  (groups.length?'<div class="section-heading"><h2>내 그룹 <small>'+groups.length+'</small></h2><a href="#program/mine">전체 보기 '+icon('arrow',14)+'</a></div>'+personalGroupList(groups.slice(0,3)):'')+
- '<div class="section-heading library-heading"><h2>운동 라이브러리 <small>'+exercises.length+'</small></h2><a href="#library">전체 보기 '+icon('arrow',14)+'</a></div><div class="exercise-grid">'+studyIds.map(e=>libraryCard(exerciseById[e],s.favorites,null,prefs.nameLanguage==='en')).join('')+'</div>'+
+ '<div class="section-heading library-heading"><h2>운동 라이브러리 <small>'+exercises.length+'</small></h2><a href="#library">전체 보기 '+icon('arrow',14)+'</a></div><div class="exercise-grid">'+studyIds.map(e=>libraryCard(exerciseById[e],s.favorites,null,prefs.nameLanguage==='en',s.exerciseNotes[e])).join('')+'</div>'+
  '<div class="section-heading"><h2>최근 훈련 기록</h2><a href="#history">전체 보기 '+icon('arrow',14)+'</a></div>'+(s.history.length?'<a class="last-row" href="#history">'+icon('history')+'<strong>'+esc(sessionGroupName(s.history[0]))+'</strong><span>'+dateText(s.history[0].endAt)+'</span>'+icon('chev')+'</a>':'<div class="home-empty">'+icon('history')+'첫 세션을 마치면 훈련 기록이 여기에 표시됩니다.</div>');
  root.querySelector('#heroStart').onclick=()=>s.active?ctx.navigate('workout'):ctx.start(plan);
  root.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{try{updatePrefs({timeBudget:+b.dataset.budget});}catch(e){notify(e.message);return;}renderDashboard(root,ctx);});

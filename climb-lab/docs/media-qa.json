@@ -80,5 +80,415 @@
     "plateToHeadSampleMm": 74.5,
     "webmBytes": 319138,
     "posterBytes": 10168
+  },
+  "pull": {
+    "frames": 120,
+    "bytes": 116358,
+    "webmBytes": 182593,
+    "posterBytes": 9418,
+    "minEdgePx": 38.6,
+    "floorMinMm": 180.2,
+    "maxMeshStepMm": 55.1,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "dip": {
+    "frames": 120,
+    "bytes": 94669,
+    "webmBytes": 173422,
+    "posterBytes": 8358,
+    "minEdgePx": 38.6,
+    "floorMinMm": 1.4,
+    "maxMeshStepMm": 10.2,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "rdl": {
+    "frames": 120,
+    "bytes": 167074,
+    "webmBytes": 188387,
+    "posterBytes": 9860,
+    "minEdgePx": 38.6,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 24.6,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "boxsq": {
+    "frames": 132,
+    "bytes": 173376,
+    "webmBytes": 212718,
+    "posterBytes": 10922,
+    "minEdgePx": 38.6,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 16.6,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "bench": {
+    "frames": 120,
+    "bytes": 123909,
+    "webmBytes": 190057,
+    "posterBytes": 14380,
+    "minEdgePx": 30.9,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 17.3,
+    "maxGripTargetErrorMm": 0
+  },
+  "row": {
+    "frames": 120,
+    "bytes": 117888,
+    "webmBytes": 187389,
+    "posterBytes": 13908,
+    "minEdgePx": 30.9,
+    "floorMinMm": 72.5,
+    "maxMeshStepMm": 15.8,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "extrot": {
+    "frames": 120,
+    "bytes": 55678,
+    "webmBytes": 152719,
+    "posterBytes": 10012,
+    "minEdgePx": 38.6,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 14.3,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "pron": {
+    "frames": 120,
+    "bytes": 69386,
+    "webmBytes": 157571,
+    "posterBytes": 14430,
+    "minEdgePx": 38.6,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 4.6,
+    "maxGripTargetErrorMm": 0
+  },
+  "sup": {
+    "frames": 120,
+    "bytes": 67990,
+    "webmBytes": 157372,
+    "posterBytes": 14746,
+    "minEdgePx": 38.6,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 4.6,
+    "maxGripTargetErrorMm": 0
+  },
+  "reverse": {
+    "frames": 108,
+    "bytes": 60342,
+    "webmBytes": 148189,
+    "posterBytes": 13752,
+    "minEdgePx": 38.6,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 3.4,
+    "maxGripTargetErrorMm": 0
+  },
+  "wrist": {
+    "frames": 108,
+    "bytes": 59255,
+    "webmBytes": 146037,
+    "posterBytes": 13598,
+    "minEdgePx": 38.6,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 4.0,
+    "maxGripTargetErrorMm": 0
+  },
+  "gtoh": {
+    "frames": 120,
+    "bytes": 166164,
+    "webmBytes": 189802,
+    "posterBytes": 9164,
+    "minEdgePx": 38.6,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 89.9,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "raise": {
+    "frames": 120,
+    "bytes": 86052,
+    "webmBytes": 241435,
+    "posterBytes": 8092,
+    "minEdgePx": 38.6,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 73.2,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "standbottom": {
+    "frames": 120,
+    "bytes": 67167,
+    "webmBytes": 170903,
+    "posterBytes": 9132,
+    "minEdgePx": 38.6,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 34.1,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "standwind": {
+    "frames": 144,
+    "bytes": 167113,
+    "webmBytes": 229866,
+    "posterBytes": 9734,
+    "minEdgePx": 38.5,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 20.2,
+    "maxGripTargetErrorMm": 0
+  },
+  "swing": {
+    "frames": 72,
+    "bytes": 115169,
+    "webmBytes": 106259,
+    "posterBytes": 9054,
+    "minEdgePx": 38.6,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 76.3,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "bike": {
+    "frames": 96,
+    "bytes": 150554,
+    "webmBytes": 152137,
+    "posterBytes": 15360,
+    "minEdgePx": 38.6,
+    "floorMinMm": 188.4,
+    "maxMeshStepMm": 26.4,
+    "maxGripTargetErrorMm": 0
+  },
+  "legcurl": {
+    "frames": 120,
+    "bytes": 105939,
+    "webmBytes": 181978,
+    "posterBytes": 11680,
+    "minEdgePx": 30.9,
+    "floorMinMm": 75.9,
+    "maxMeshStepMm": 24.1,
+    "maxGripTargetErrorMm": 0
+  },
+  "legext": {
+    "frames": 120,
+    "bytes": 107762,
+    "webmBytes": 185404,
+    "posterBytes": 11984,
+    "minEdgePx": 30.9,
+    "floorMinMm": 86.0,
+    "maxMeshStepMm": 22.4,
+    "maxGripTargetErrorMm": 0
+  },
+  "adduct": {
+    "frames": 120,
+    "bytes": 135540,
+    "webmBytes": 190523,
+    "posterBytes": 12958,
+    "minEdgePx": 38.6,
+    "floorMinMm": 21.3,
+    "maxMeshStepMm": 14.7,
+    "maxGripTargetErrorMm": 0
+  },
+  "abduct": {
+    "frames": 120,
+    "bytes": 129987,
+    "webmBytes": 189479,
+    "posterBytes": 13588,
+    "minEdgePx": 38.6,
+    "floorMinMm": 21.3,
+    "maxMeshStepMm": 14.7,
+    "maxGripTargetErrorMm": 0
+  },
+  "tib": {
+    "frames": 96,
+    "bytes": 53844,
+    "webmBytes": 123217,
+    "posterBytes": 8060,
+    "minEdgePx": 38.6,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 3.9,
+    "maxGripTargetErrorMm": 0
+  },
+  "calf": {
+    "frames": 96,
+    "bytes": 88042,
+    "webmBytes": 152013,
+    "posterBytes": 8906,
+    "minEdgePx": 38.6,
+    "floorMinMm": 60.0,
+    "maxMeshStepMm": 5.5,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "fore": {
+    "frames": 168,
+    "bytes": 73170,
+    "webmBytes": 198635,
+    "posterBytes": 9768,
+    "minEdgePx": 38.6,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 4.0,
+    "maxGripTargetErrorMm": 0
+  },
+  "back": {
+    "frames": 120,
+    "bytes": 84812,
+    "webmBytes": 160110,
+    "posterBytes": 9734,
+    "minEdgePx": 30.9,
+    "floorMinMm": 7.2,
+    "maxMeshStepMm": 22.3,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "single": {
+    "frames": 144,
+    "bytes": 188379,
+    "webmBytes": 233475,
+    "posterBytes": 9152,
+    "minEdgePx": 37.4,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 46.7,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "march": {
+    "frames": 96,
+    "bytes": 140882,
+    "webmBytes": 151542,
+    "posterBytes": 10396,
+    "minEdgePx": 38.6,
+    "floorMinMm": 2.4,
+    "maxMeshStepMm": 26.2,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "airplane": {
+    "frames": 132,
+    "bytes": 128257,
+    "webmBytes": 206910,
+    "posterBytes": 7998,
+    "minEdgePx": 30.9,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 14.0,
+    "maxGripTargetErrorMm": 0
+  },
+  "half": {
+    "frames": 192,
+    "bytes": 175480,
+    "webmBytes": 286338,
+    "posterBytes": 7426,
+    "minEdgePx": 30.9,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 74.9,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "roll": {
+    "frames": 120,
+    "bytes": 106450,
+    "webmBytes": 187419,
+    "posterBytes": 7254,
+    "minEdgePx": 30.9,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 24.2,
+    "maxGripTargetErrorMm": 17.9
+  },
+  "crunch": {
+    "frames": 120,
+    "bytes": 120158,
+    "webmBytes": 179926,
+    "posterBytes": 8360,
+    "minEdgePx": 30.9,
+    "floorMinMm": -4.5,
+    "maxMeshStepMm": 8.8,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "deadbug": {
+    "frames": 144,
+    "bytes": 104137,
+    "webmBytes": 207742,
+    "posterBytes": 5982,
+    "minEdgePx": 30.9,
+    "floorMinMm": 0.8,
+    "maxMeshStepMm": 62.9,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "hollow": {
+    "frames": 168,
+    "bytes": 90668,
+    "webmBytes": 221777,
+    "posterBytes": 7118,
+    "minEdgePx": 30.9,
+    "floorMinMm": 0.9,
+    "maxMeshStepMm": 23.5,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "side": {
+    "frames": 144,
+    "bytes": 130360,
+    "webmBytes": 214898,
+    "posterBytes": 6834,
+    "minEdgePx": 30.9,
+    "floorMinMm": -1.6,
+    "maxMeshStepMm": 71.2,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "pallof": {
+    "frames": 120,
+    "bytes": 70949,
+    "webmBytes": 160510,
+    "posterBytes": 9558,
+    "minEdgePx": 38.6,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 14.0,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "landmine": {
+    "frames": 132,
+    "bytes": 173141,
+    "webmBytes": 213532,
+    "posterBytes": 10128,
+    "minEdgePx": 38.6,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 50.5,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "drag": {
+    "frames": 144,
+    "bytes": 140703,
+    "webmBytes": 234741,
+    "posterBytes": 11516,
+    "minEdgePx": 30.3,
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 56.0,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "trx": {
+    "frames": 120,
+    "bytes": 141123,
+    "webmBytes": 186518,
+    "posterBytes": 9804,
+    "minEdgePx": 38.6,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 66.8,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "clean": {
+    "frames": 168,
+    "bytes": 283811,
+    "webmBytes": 271543,
+    "posterBytes": 10824,
+    "minEdgePx": 38.6,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 115.8,
+    "maxGripTargetErrorMm": 7.3
+  },
+  "throw": {
+    "frames": 144,
+    "bytes": 153235,
+    "webmBytes": 225876,
+    "posterBytes": 8494,
+    "minEdgePx": 30.9,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 38.3,
+    "maxGripTargetErrorMm": 0.0
+  },
+  "warm": {
+    "frames": 216,
+    "bytes": 239077,
+    "webmBytes": 386203,
+    "posterBytes": 9796,
+    "minEdgePx": 38.6,
+    "floorMinMm": -0.0,
+    "maxMeshStepMm": 40.4,
+    "maxGripTargetErrorMm": 0
   }
 }

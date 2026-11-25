@@ -1,3 +1,5 @@
+import {mediaById} from './media.js';
+import {referenceBadge} from './exercise-notes.js';
 import {routines,exerciseById} from './domain.js';
 import {readStore,updatePrefs} from './athlete.js';
 import {groupStyle,budgetSelect,availableBudget,studySrc} from './dashboard.js';
@@ -13,7 +15,7 @@ const types={warmup:'워밍업',straight:'일반 세트',choice:'택 1',superset
 export function renderProgram(root,ctx,id='A'){
  if(id==='mine'){renderPersonalIndex(root,readStore().customGroups||[]);return;}
  if(!Object.hasOwn(routines,id))id='A';
- const prefs=readStore().prefs,style=groupStyle[id],state=planSettings(id);
+ const {prefs,exerciseNotes}=readStore(),style=groupStyle[id],state=planSettings(id);
  const plan=todayPlan(id,prefs);
  function refresh(){persistPlan(id);renderProgram(root,ctx,id);}
  root.innerHTML='<header class="page-lead program-lead"><div><div class="eyebrow"><i></i>TRAINING PROGRAM</div><h1>훈련 프로그램</h1><p>기본 그룹을 선택하거나 운동과 목표 중량을 직접 구성하세요.</p></div>'+createGroupLink()+'</header>'+programTabs(id)+
@@ -21,8 +23,9 @@ export function renderProgram(root,ctx,id='A'){
  '<div class="plan-budget"><div><strong>운동 가능 시간</strong><small>기본 프로그램 '+routines[id].targetMinutes+'분</small></div>'+budgetSelect(availableBudget(prefs))+'</div>'+
  (plan.adjustments?.length?'<details class="adjustment"><summary>훈련량 조정 내역 · '+plan.adjustments.length+'건</summary><ul>'+plan.adjustments.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></details>':'')+
  '<div class="section-heading"><h2>세션 타임라인</h2><button class="soft-btn" data-edit-load>'+icon('dumbbell',15)+'목표 중량 설정</button></div><div class="timeline">'+plan.blocks.map((b,i)=>'<section class="time-block"><div class="time-rail"><strong>'+String(b.startMin).padStart(2,'0')+'</strong><span>'+String(b.endMin).padStart(2,'0')+'분</span></div><div class="time-body"><div class="time-header"><span class="type-label">'+esc(types[b.type]||b.type)+'</span><div class="block-actions">'+(b.options?.length?'<button data-options="'+i+'">'+icon('cycle',14)+'운동 선택</button>':'')+((b.type==='circuit'||b.type==='superset'||state.straightBlocks.includes(b.id))?'<button data-straight="'+b.id+'">'+(state.straightBlocks.includes(b.id)?'라운드로 복원':'일반 세트로')+'</button>':'')+'<button data-order="'+i+'" aria-label="'+esc(b.title)+' 순서 변경">'+icon('tune',15)+'</button></div></div>'+b.prescriptions.map((p,j)=>{
-  const ex=exerciseById[p.exerciseId],img=studySrc(p.exerciseId);
-  return '<button class="rx-row" data-ex="'+i+','+j+'"><span class="rx-symbol">'+(img?'<img src="'+img+'" alt="">':icon(p.exerciseId==='skip'?'mountain':style.icon,23))+'</span><span class="rx-name"><strong>'+esc(p.choiceId==='skip'?'추가 워밍업 · 점프 생략':ex?.nameKo||'추가 발목·고관절 워밍업')+'</strong><small>'+esc(ex?.equipment||'맨몸')+' · '+esc(p.label)+(p.targetLoad?' · 목표 '+esc(targetLoadLabel(p.targetLoad)):'')+'</small></span><span class="rx-side"><b>'+esc(p.rpeLabel.toString().replace(/^RPE\s*/i,''))+' RPE</b><small>휴식 '+esc(p.restLabel)+'</small></span>'+icon('chev',15)+'</button>';
+  const ex=exerciseById[p.exerciseId],img=studySrc(p.exerciseId)||mediaById[p.exerciseId]?.poster;
+  const badge=referenceBadge(exerciseNotes[p.exerciseId],ex?.nameKo);
+  return '<div class="rx-holder"><button class="rx-row" data-ex="'+i+','+j+'"><span class="rx-symbol">'+(img?'<img src="'+img+'" alt="">':icon(p.exerciseId==='skip'?'mountain':style.icon,23))+'</span><span class="rx-name"><strong>'+esc(p.choiceId==='skip'?'추가 워밍업 · 점프 생략':ex?.nameKo||'추가 발목·고관절 워밍업')+'</strong><small>'+esc(ex?.equipment||'맨몸')+' · '+esc(p.label)+(p.targetLoad?' · 목표 '+esc(targetLoadLabel(p.targetLoad)):'')+'</small></span><span class="rx-side"><b>'+esc(p.rpeLabel.toString().replace(/^RPE\s*/i,''))+' RPE</b><small>휴식 '+esc(p.restLabel)+'</small></span>'+icon('chev',15)+'</button>'+badge+'</div>';
  }).join('')+'</div></section>').join('')+'</div>';
  root.insertAdjacentHTML('beforeend','<details class="training-reference"><summary>강도와 진척 기준</summary><p>근력 RPE 7은 약 3회, 8은 약 2회 반복 여유를 뜻합니다. 파워는 속도와 동작 품질, 등척성은 자세와 유지시간, 사이클은 대화 가능한 호흡으로 조절하세요.</p><p>8주를 참고한다면 1~2주는 적응, 3~4주는 정상 훈련량, 5~7주는 회복을 확인하며 한 변수씩 진행하고 8주는 훈련량을 낮춰 평가합니다. 방문이 불규칙하면 달력보다 각 그룹을 실제 수행한 횟수를 기준으로 보세요.</p></details>');
  root.querySelector('[data-edit-load]').onclick=()=>editProgramLoad(plan,refresh);

@@ -1,4 +1,5 @@
 import { requireWriter,canWrite } from './storage-owner.js';
+import { normalizeReferenceUrl } from './reference-url.js';
 import { sequence, exerciseById } from './domain.js';
 import { isCustomId,validTargetLoad,validateCustomGroup,customModeLabels } from './custom-domain.js';
 
@@ -20,7 +21,7 @@ const str = (v, max=500) => typeof v === 'string' && v.length <= max;
 const bounded = (v,min,max) => finite(v) && v >= min && v <= max;
 const check = (ok, msg='백업의 데이터 형식을 확인해 주세요.') => { if (!ok) throw new Error(msg); };
 const clone = o => JSON.parse(JSON.stringify(o));
-const fresh = () => ({version:2, prefs:clone(prefs), customGroups:[], history:[], active:null, favorites:[], recent:[], legacy:null});
+const fresh = () => ({version:2, prefs:clone(prefs), exerciseNotes:{}, customGroups:[], history:[], active:null, favorites:[], recent:[], legacy:null});
 const uid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 let warning='';
 export const storageWarning = () => warning;
@@ -128,6 +129,12 @@ function validateSession(s, active) {
 }
 function validateStore(s) {
   check(isObject(s) && s.version===2, '지원하지 않는 백업 버전입니다.');
+  if(s.exerciseNotes===undefined)s.exerciseNotes={};
+  check(isObject(s.exerciseNotes));
+  for(const [id,entry] of Object.entries(s.exerciseNotes)){
+    check(Object.hasOwn(exerciseById,id) && isObject(entry) && str(entry.note,4000) && str(entry.url,4096));
+    entry.url=normalizeReferenceUrl(entry.url);
+  }
   if(s.customGroups===undefined) s.customGroups=[]; // Additive migration of the original v2 record.
   check(Array.isArray(s.customGroups));
   s.customGroups.forEach(validateCustomGroup);
@@ -432,6 +439,15 @@ export function updateHistory(id,input) {
 }
 export function deleteHistory(id){return mutate(s=>s.history=s.history.filter(x=>x.id!==id));}
 export function rawBackup(){return localStorage.getItem(KEY)||localStorage.getItem(LEGACY)||JSON.stringify(fresh());}
+export function saveExerciseNote(id,note,reference){
+  check(Object.hasOwn(exerciseById,id) && str(note,4000) && typeof reference==='string','운동과 메모 길이를 확인하세요.');
+  const entry={note:note.trim(),url:normalizeReferenceUrl(reference)};
+  return mutate(s=>{
+    if(entry.note || entry.url)s.exerciseNotes[id]=entry;
+    else delete s.exerciseNotes[id];
+    return entry;
+  });
+}
 export function preImportBackup(){return localStorage.getItem(BEFORE_IMPORT);}
 export function importBackup(raw){
   requireWriter();
@@ -445,6 +461,7 @@ export function importBackup(raw){
   for(const h of data.history) if(!byId.has(h.id) && current.active?.id!==h.id){byId.set(h.id,h);added++;}
   const groupIds=new Set(current.customGroups.map(g=>g.id));
   const merged={...data,customGroups:[...current.customGroups,...data.customGroups.filter(g=>!groupIds.has(g.id))],
+    exerciseNotes:{...data.exerciseNotes,...current.exerciseNotes},
     active:current.active || (byId.has(data.active?.id)?null:data.active),
     history:[...byId.values()].sort((a,b)=>b.endAt-a.endAt),favorites:[...new Set([...current.favorites,...data.favorites])],
     recent:[...new Set([...current.recent,...data.recent])].slice(0,49),legacy:current.legacy||data.legacy};

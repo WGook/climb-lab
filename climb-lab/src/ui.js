@@ -1,4 +1,6 @@
 const shapes = {
+  link:'<path d="m10 13 4-4m-6 1 3-3a4 4 0 0 1 6 6l-2 2m1-1-3 3a4 4 0 0 1-6-6l2-2"/>',
+  edit:'<path d="m4 20 4-1L20 7l-3-3L5 16zM14 7l3 3"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   home:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   program:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',

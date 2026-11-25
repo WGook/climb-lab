@@ -12,24 +12,54 @@ const pending = {
   "posterSize": 0,
   "phases": [],
   "mirroredSupported": false,
-  "reviewNotes": "운동 영상 제작 및 동작 검수 예정",
+  "reviewNotes": "정확한 변형을 확인할 원본 동작 자료를 기다리고 있습니다.",
   "source": null,
   "license": null,
   "author": null,
   "version": null,
   "muscleOverlayMode": null
 };
+const shared = {"status": "draft", "format": "video/mp4", "aspectRatio": "4:5", "mirroredSupported": true, "muscleOverlayMode": "baked-qualitative", "license": "MakeHuman 핵심 에셋 CC0 1.0. 장비·모션·렌더는 프로젝트 자체 제작.", "source": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data", "author": "MakeHuman contributors · CLIMB / LAB", "version": "1.0-draft", "width": 576, "height": 720};
 const draft = {
+  "bike": {
+    "src": "./media/exercises/bike/demo.mp4",
+    "fallbackSrc": "./media/exercises/bike/demo.webm",
+    "fallbackSize": 152137,
+    "poster": "./media/exercises/bike/poster.webp",
+    "duration": 4,
+    "fileSize": 150554,
+    "posterSize": 15360,
+    "phases": [
+      {
+        "label": "페달 상단",
+        "start": 0,
+        "end": 0.5
+      },
+      {
+        "label": "앞쪽으로 밀기",
+        "start": 0.5,
+        "end": 1.0
+      },
+      {
+        "label": "하단 통과",
+        "start": 1.0,
+        "end": 1.5
+      },
+      {
+        "label": "반대발 교대",
+        "start": 1.5,
+        "end": 4
+      }
+    ],
+    "reviewNotes": "등받이형 좌식 사이클 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "등받이형 좌식 사이클",
+    "camera": "고정 사선"
+  },
   "halo": {
-    "id": "halo-media",
-    "exerciseId": "halo",
-    "status": "draft",
     "src": "./media/exercises/halo/demo.mp4",
     "fallbackSrc": "./media/exercises/halo/demo.webm",
     "fallbackSize": 319138,
     "poster": "./media/exercises/halo/poster.webp",
-    "format": "video/mp4",
-    "aspectRatio": "4:5",
     "duration": 8.0,
     "fileSize": 214872,
     "posterSize": 10168,
@@ -55,28 +85,117 @@ const draft = {
         "end": 8.0
       }
     ],
-    "mirroredSupported": true,
     "reviewNotes": "양방향으로 한 바퀴씩 도는 동작입니다. 플레이트 파지와 양팔 경로는 코치 검수 전입니다.",
-    "source": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data",
-    "license": "MakeHuman 핵심 에셋 CC0 1.0. 장비·모션·렌더는 프로젝트 자체 제작.",
-    "author": "MakeHuman contributors · CLIMB / LAB",
-    "version": "1.0-draft",
-    "muscleOverlayMode": "baked-qualitative",
     "variant": "양방향 플레이트 헤일로",
-    "camera": "정면 사선",
-    "width": 576,
-    "height": 720
+    "camera": "정면 사선"
+  },
+  "pull": {
+    "src": "./media/exercises/pull/demo.mp4",
+    "fallbackSrc": "./media/exercises/pull/demo.webm",
+    "fallbackSize": 182593,
+    "poster": "./media/exercises/pull/poster.webp",
+    "duration": 5,
+    "fileSize": 116358,
+    "posterSize": 9418,
+    "phases": [
+      {
+        "label": "매달림",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "몸통 당기기",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "바 위로 상승",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "통제된 하강",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "매달림 → 통제된 하강",
+    "camera": "고정 사선"
+  },
+  "dip": {
+    "src": "./media/exercises/dip/demo.mp4",
+    "fallbackSrc": "./media/exercises/dip/demo.webm",
+    "fallbackSize": 173422,
+    "poster": "./media/exercises/dip/poster.webp",
+    "duration": 5,
+    "fileSize": 94669,
+    "posterSize": 8358,
+    "phases": [
+      {
+        "label": "평행봉 지지",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "팔꿈치 굽히기",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "통제된 깊이",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "봉을 밀어 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "평행봉 지지 → 봉을 밀어 복귀",
+    "camera": "고정 사선"
+  },
+  "rdl": {
+    "src": "./media/exercises/rdl/demo.mp4",
+    "fallbackSrc": "./media/exercises/rdl/demo.webm",
+    "fallbackSize": 188387,
+    "poster": "./media/exercises/rdl/poster.webp",
+    "duration": 5,
+    "fileSize": 167074,
+    "posterSize": 9860,
+    "phases": [
+      {
+        "label": "선 자세",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "고관절 힌지",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "정강이 앞 도달",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "고관절 신전",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "선 자세 → 고관절 신전",
+    "camera": "고정 사선"
   },
   "bottom": {
-    "id": "bottom-media",
-    "exerciseId": "bottom",
-    "status": "draft",
     "src": "./media/exercises/bottom/demo.mp4",
     "fallbackSrc": "./media/exercises/bottom/demo.webm",
     "fallbackSize": 183536,
     "poster": "./media/exercises/bottom/poster.webp",
-    "format": "video/mp4",
-    "aspectRatio": "4:5",
     "duration": 5.0,
     "fileSize": 78815,
     "posterSize": 10294,
@@ -102,28 +221,287 @@ const draft = {
         "end": 5.0
       }
     ],
-    "mirroredSupported": true,
     "reviewNotes": "역방향 케틀벨의 중심과 손목 정렬, 팔을 올릴 때 견갑 움직임은 코치 검수 전입니다.",
-    "source": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data",
-    "license": "MakeHuman 핵심 에셋 CC0 1.0. 장비·모션·렌더는 프로젝트 자체 제작.",
-    "author": "MakeHuman contributors · CLIMB / LAB",
-    "version": "1.0-draft",
-    "muscleOverlayMode": "baked-qualitative",
     "variant": "하프 닐링 역방향 케틀벨",
-    "camera": "정면 사선",
-    "width": 576,
-    "height": 720
+    "camera": "정면 사선"
+  },
+  "roll": {
+    "src": "./media/exercises/roll/demo.mp4",
+    "fallbackSrc": "./media/exercises/roll/demo.webm",
+    "fallbackSize": 187419,
+    "poster": "./media/exercises/roll/poster.webp",
+    "duration": 5,
+    "fileSize": 106450,
+    "posterSize": 7254,
+    "phases": [
+      {
+        "label": "무릎과 휠 지지",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "휠 앞으로 굴리기",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "몸통 길이 유지",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "무릎 쪽으로 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "무릎 지지 AB 휠 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "무릎 지지 AB 휠",
+    "camera": "고정 사선"
+  },
+  "extrot": {
+    "src": "./media/exercises/extrot/demo.mp4",
+    "fallbackSrc": "./media/exercises/extrot/demo.webm",
+    "fallbackSize": 152719,
+    "poster": "./media/exercises/extrot/poster.webp",
+    "duration": 5,
+    "fileSize": 55678,
+    "posterSize": 10012,
+    "phases": [
+      {
+        "label": "옆구리에 팔꿈치 고정",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "전완을 바깥으로",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "외회전 제어",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "천천히 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "옆구리에 팔꿈치 고정 → 천천히 복귀",
+    "camera": "고정 사선"
+  },
+  "reverse": {
+    "src": "./media/exercises/reverse/demo.mp4",
+    "fallbackSrc": "./media/exercises/reverse/demo.webm",
+    "fallbackSize": 148189,
+    "poster": "./media/exercises/reverse/poster.webp",
+    "duration": 4.5,
+    "fileSize": 60342,
+    "posterSize": 13752,
+    "phases": [
+      {
+        "label": "전완 지지",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "label": "손목에서 들어 올리기",
+        "start": 0.54,
+        "end": 2.07
+      },
+      {
+        "label": "끝 위치 제어",
+        "start": 2.07,
+        "end": 2.79
+      },
+      {
+        "label": "손목 복귀",
+        "start": 2.79,
+        "end": 4.5
+      }
+    ],
+    "reviewNotes": "전완 지지 · 손바닥 아래 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "전완 지지 · 손바닥 아래",
+    "camera": "전신과 손목 확대"
+  },
+  "wrist": {
+    "src": "./media/exercises/wrist/demo.mp4",
+    "fallbackSrc": "./media/exercises/wrist/demo.webm",
+    "fallbackSize": 146037,
+    "poster": "./media/exercises/wrist/poster.webp",
+    "duration": 4.5,
+    "fileSize": 59255,
+    "posterSize": 13598,
+    "phases": [
+      {
+        "label": "전완 지지",
+        "start": 0.0,
+        "end": 0.54
+      },
+      {
+        "label": "손목에서 들어 올리기",
+        "start": 0.54,
+        "end": 2.07
+      },
+      {
+        "label": "끝 위치 제어",
+        "start": 2.07,
+        "end": 2.79
+      },
+      {
+        "label": "손목 복귀",
+        "start": 2.79,
+        "end": 4.5
+      }
+    ],
+    "reviewNotes": "전완 지지 · 손바닥 위 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "전완 지지 · 손바닥 위",
+    "camera": "전신과 손목 확대"
+  },
+  "pron": {
+    "src": "./media/exercises/pron/demo.mp4",
+    "fallbackSrc": "./media/exercises/pron/demo.webm",
+    "fallbackSize": 157571,
+    "poster": "./media/exercises/pron/poster.webp",
+    "duration": 5,
+    "fileSize": 69386,
+    "posterSize": 14430,
+    "phases": [
+      {
+        "label": "전완과 팔꿈치 지지",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "전완 회전",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "회전 끝 제어",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "중립으로 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "편심 중량으로 회내 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "편심 중량으로 회내",
+    "camera": "전신과 손목 확대"
+  },
+  "sup": {
+    "src": "./media/exercises/sup/demo.mp4",
+    "fallbackSrc": "./media/exercises/sup/demo.webm",
+    "fallbackSize": 157372,
+    "poster": "./media/exercises/sup/poster.webp",
+    "duration": 5,
+    "fileSize": 67990,
+    "posterSize": 14746,
+    "phases": [
+      {
+        "label": "전완과 팔꿈치 지지",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "전완 회전",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "회전 끝 제어",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "중립으로 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "편심 중량으로 회외 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "편심 중량으로 회외",
+    "camera": "전신과 손목 확대"
+  },
+  "raise": {
+    "src": "./media/exercises/raise/demo.mp4",
+    "fallbackSrc": "./media/exercises/raise/demo.webm",
+    "fallbackSize": 241435,
+    "poster": "./media/exercises/raise/poster.webp",
+    "duration": 5,
+    "fileSize": 86052,
+    "posterSize": 8092,
+    "phases": [
+      {
+        "label": "플레이트 앞에 준비",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "팔꿈치 각도 유지",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "머리 위 도달",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "전방으로 내리기",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "플레이트 앞에 준비 → 전방으로 내리기",
+    "camera": "고정 사선"
+  },
+  "swing": {
+    "src": "./media/exercises/swing/demo.mp4",
+    "fallbackSrc": "./media/exercises/swing/demo.webm",
+    "fallbackSize": 106259,
+    "poster": "./media/exercises/swing/poster.webp",
+    "duration": 3,
+    "fileSize": 115169,
+    "posterSize": 9054,
+    "phases": [
+      {
+        "label": "양손 백스윙",
+        "start": 0,
+        "end": 0.45
+      },
+      {
+        "label": "고관절 신전",
+        "start": 0.45,
+        "end": 1.08
+      },
+      {
+        "label": "가슴 높이 부유",
+        "start": 1.08,
+        "end": 1.55
+      },
+      {
+        "label": "힌지 복귀",
+        "start": 1.55,
+        "end": 3
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "양손 백스윙 → 힌지 복귀",
+    "camera": "고정 사선"
   },
   "oneswing": {
-    "id": "oneswing-media",
-    "exerciseId": "oneswing",
-    "status": "draft",
     "src": "./media/exercises/oneswing/demo.mp4",
     "fallbackSrc": "./media/exercises/oneswing/demo.webm",
     "fallbackSize": 114010,
     "poster": "./media/exercises/oneswing/poster.webp",
-    "format": "video/mp4",
-    "aspectRatio": "4:5",
     "duration": 3.0,
     "fileSize": 106973,
     "posterSize": 7692,
@@ -149,28 +527,98 @@ const draft = {
         "end": 3.0
       }
     ],
-    "mirroredSupported": true,
     "reviewNotes": "한 손 러시안 스윙의 단계 초안입니다. 힌지 타이밍과 손가락 접촉은 전문 검수 전입니다.",
-    "source": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data",
-    "license": "MakeHuman 핵심 에셋 CC0 1.0. 장비·모션·렌더는 프로젝트 자체 제작.",
-    "author": "MakeHuman contributors · CLIMB / LAB",
-    "version": "1.0-draft",
-    "muscleOverlayMode": "baked-qualitative",
     "variant": "한 손 러시안 스윙",
-    "camera": "후면 사선",
-    "width": 576,
-    "height": 720
+    "camera": "후면 사선"
+  },
+  "clean": {
+    "src": "./media/exercises/clean/demo.mp4",
+    "fallbackSrc": "./media/exercises/clean/demo.webm",
+    "fallbackSize": 271543,
+    "poster": "./media/exercises/clean/poster.webp",
+    "duration": 7,
+    "fileSize": 283811,
+    "posterSize": 10824,
+    "phases": [
+      {
+        "label": "바닥 준비",
+        "start": 0,
+        "end": 0.75
+      },
+      {
+        "label": "첫 당기기",
+        "start": 0.75,
+        "end": 2.06
+      },
+      {
+        "label": "신전과 팔꿈치 전환",
+        "start": 2.06,
+        "end": 2.83
+      },
+      {
+        "label": "프런트랙 캐치",
+        "start": 2.83,
+        "end": 3.64
+      },
+      {
+        "label": "일어서기",
+        "start": 3.64,
+        "end": 4.65
+      },
+      {
+        "label": "허벅지와 바닥으로 리셋",
+        "start": 4.65,
+        "end": 7
+      }
+    ],
+    "reviewNotes": "바닥 시작 · 프런트랙 캐치 후 바닥 리셋 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "바닥 시작 · 프런트랙 캐치 후 바닥 리셋",
+    "camera": "고정 사선"
+  },
+  "throw": {
+    "src": "./media/exercises/throw/demo.mp4",
+    "fallbackSrc": "./media/exercises/throw/demo.webm",
+    "fallbackSize": 225876,
+    "poster": "./media/exercises/throw/poster.webp",
+    "duration": 6,
+    "fileSize": 153235,
+    "posterSize": 8494,
+    "phases": [
+      {
+        "label": "벽 옆에서 준비",
+        "start": 0,
+        "end": 0.78
+      },
+      {
+        "label": "골반과 몸통 회전",
+        "start": 0.78,
+        "end": 1.85
+      },
+      {
+        "label": "벽으로 볼 방출",
+        "start": 1.85,
+        "end": 2.82
+      },
+      {
+        "label": "반발한 볼 받기",
+        "start": 2.82,
+        "end": 3.84
+      },
+      {
+        "label": "다음 반복 준비",
+        "start": 3.84,
+        "end": 6
+      }
+    ],
+    "reviewNotes": "벽 반발을 받아 리셋하는 회전 스로우 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "벽 반발을 받아 리셋하는 회전 스로우",
+    "camera": "고정 사선"
   },
   "tgu": {
-    "id": "tgu-media",
-    "exerciseId": "tgu",
-    "status": "draft",
     "src": "./media/exercises/tgu/demo.mp4",
     "fallbackSrc": "./media/exercises/tgu/demo.webm",
     "fallbackSize": 1138945,
     "poster": "./media/exercises/tgu/poster.webp",
-    "format": "video/mp4",
-    "aspectRatio": "4:5",
     "duration": 27.0,
     "fileSize": 797220,
     "posterSize": 8542,
@@ -226,28 +674,49 @@ const draft = {
         "end": 27.0
       }
     ],
-    "mirroredSupported": true,
     "reviewNotes": "오른손 케틀벨과 왼손 지지를 사용한 단계 예시입니다. 손·발의 지지 압력과 체중 이동은 실측하지 않았습니다. 영상 속도는 실제 수행 시간과 다를 수 있습니다.",
-    "source": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data",
-    "license": "MakeHuman 핵심 에셋 CC0 1.0. 장비·모션·렌더는 프로젝트 자체 제작.",
-    "author": "MakeHuman contributors · CLIMB / LAB",
-    "version": "1.0-draft",
-    "muscleOverlayMode": "baked-qualitative",
     "variant": "오른손 케틀벨 전체 겟업",
-    "camera": "지지 팔 쪽 사선",
-    "width": 576,
-    "height": 720
+    "camera": "지지 팔 쪽 사선"
+  },
+  "half": {
+    "src": "./media/exercises/half/demo.mp4",
+    "fallbackSrc": "./media/exercises/half/demo.webm",
+    "fallbackSize": 286338,
+    "poster": "./media/exercises/half/poster.webp",
+    "duration": 8,
+    "fileSize": 175480,
+    "posterSize": 7426,
+    "phases": [
+      {
+        "label": "누워서 벨 준비",
+        "start": 0,
+        "end": 1.8
+      },
+      {
+        "label": "반대 팔꿈치 지지",
+        "start": 1.8,
+        "end": 3.45
+      },
+      {
+        "label": "손바닥 지지",
+        "start": 3.45,
+        "end": 4.6
+      },
+      {
+        "label": "팔꿈치 거쳐 눕기",
+        "start": 4.6,
+        "end": 8
+      }
+    ],
+    "reviewNotes": "눕기에서 손바닥 지지까지 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "눕기에서 손바닥 지지까지",
+    "camera": "고정 사선"
   },
   "wind": {
-    "id": "wind-media",
-    "exerciseId": "wind",
-    "status": "draft",
     "src": "./media/exercises/wind/demo.mp4",
     "fallbackSrc": "./media/exercises/wind/demo.webm",
     "fallbackSize": 242303,
     "poster": "./media/exercises/wind/poster.webp",
-    "format": "video/mp4",
-    "aspectRatio": "4:5",
     "duration": 6.0,
     "fileSize": 185052,
     "posterSize": 10944,
@@ -273,18 +742,894 @@ const draft = {
         "end": 6.0
       }
     ],
-    "mirroredSupported": true,
     "reviewNotes": "하프 닐링에서 앞발 바깥쪽으로 손을 뻗는 변형입니다. 지지와 회전 범위는 개인차가 있습니다.",
-    "source": "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data",
-    "license": "MakeHuman 핵심 에셋 CC0 1.0. 장비·모션·렌더는 프로젝트 자체 제작.",
-    "author": "MakeHuman contributors · CLIMB / LAB",
-    "version": "1.0-draft",
-    "muscleOverlayMode": "baked-qualitative",
     "variant": "하프 닐링 바깥쪽 리치",
-    "camera": "정면 사선",
-    "width": 576,
-    "height": 720
+    "camera": "정면 사선"
+  },
+  "gtoh": {
+    "src": "./media/exercises/gtoh/demo.mp4",
+    "fallbackSrc": "./media/exercises/gtoh/demo.webm",
+    "fallbackSize": 189802,
+    "poster": "./media/exercises/gtoh/poster.webp",
+    "duration": 5,
+    "fileSize": 166164,
+    "posterSize": 9164,
+    "phases": [
+      {
+        "label": "높은 박스에서 준비",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "엉덩이와 무릎 펴기",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "머리 위 지지",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "박스로 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "높은 박스 터치 후 오버헤드 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "높은 박스 터치 후 오버헤드",
+    "camera": "고정 사선"
+  },
+  "trx": {
+    "src": "./media/exercises/trx/demo.mp4",
+    "fallbackSrc": "./media/exercises/trx/demo.webm",
+    "fallbackSize": 186518,
+    "poster": "./media/exercises/trx/poster.webp",
+    "duration": 5,
+    "fileSize": 141123,
+    "posterSize": 9804,
+    "phases": [
+      {
+        "label": "스트랩 한 손 지지",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "몸통 열어 리치",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "스트랩 당기기",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "가슴 정면 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "스트랩 한 손 지지 → 가슴 정면 복귀",
+    "camera": "고정 사선"
+  },
+  "fore": {
+    "src": "./media/exercises/fore/demo.mp4",
+    "fallbackSrc": "./media/exercises/fore/demo.webm",
+    "fallbackSize": 198635,
+    "poster": "./media/exercises/fore/poster.webp",
+    "duration": 7,
+    "fileSize": 73170,
+    "posterSize": 9768,
+    "phases": [
+      {
+        "label": "스플릿 스탠스",
+        "start": 0,
+        "end": 0.8
+      },
+      {
+        "label": "앞발 뒤꿈치 들기",
+        "start": 0.8,
+        "end": 1.8
+      },
+      {
+        "label": "전족부 3초 유지",
+        "start": 1.8,
+        "end": 5.0
+      },
+      {
+        "label": "뒤꿈치 복귀",
+        "start": 5.0,
+        "end": 7
+      }
+    ],
+    "reviewNotes": "낮은 원판을 이용한 전족부 유지 · 외란 없음 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "낮은 원판을 이용한 전족부 유지 · 외란 없음",
+    "camera": "고정 사선"
+  },
+  "boxsq": {
+    "src": "./media/exercises/boxsq/demo.mp4",
+    "fallbackSrc": "./media/exercises/boxsq/demo.webm",
+    "fallbackSize": 212718,
+    "poster": "./media/exercises/boxsq/poster.webp",
+    "duration": 5.5,
+    "fileSize": 173376,
+    "posterSize": 10922,
+    "phases": [
+      {
+        "label": "바벨 지지",
+        "start": 0.0,
+        "end": 0.66
+      },
+      {
+        "label": "박스로 하강",
+        "start": 0.66,
+        "end": 2.53
+      },
+      {
+        "label": "박스 가볍게 접촉",
+        "start": 2.53,
+        "end": 3.41
+      },
+      {
+        "label": "발로 밀어 기립",
+        "start": 3.41,
+        "end": 5.5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "바벨 지지 → 발로 밀어 기립",
+    "camera": "고정 사선"
+  },
+  "legext": {
+    "src": "./media/exercises/legext/demo.mp4",
+    "fallbackSrc": "./media/exercises/legext/demo.webm",
+    "fallbackSize": 185404,
+    "poster": "./media/exercises/legext/poster.webp",
+    "duration": 5,
+    "fileSize": 107762,
+    "posterSize": 11984,
+    "phases": [
+      {
+        "label": "패드와 무릎 정렬",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "무릎 펴기",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "신전 위치 제어",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "패드 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "패드와 무릎 정렬 → 패드 복귀",
+    "camera": "고정 사선"
+  },
+  "legcurl": {
+    "src": "./media/exercises/legcurl/demo.mp4",
+    "fallbackSrc": "./media/exercises/legcurl/demo.webm",
+    "fallbackSize": 181978,
+    "poster": "./media/exercises/legcurl/poster.webp",
+    "duration": 5,
+    "fileSize": 105939,
+    "posterSize": 11680,
+    "phases": [
+      {
+        "label": "허벅지 고정",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "무릎 굽히기",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "패드 아래로 당기기",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "천천히 펴기",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "허벅지 고정 → 천천히 펴기",
+    "camera": "고정 사선"
+  },
+  "abduct": {
+    "src": "./media/exercises/abduct/demo.mp4",
+    "fallbackSrc": "./media/exercises/abduct/demo.webm",
+    "fallbackSize": 189479,
+    "poster": "./media/exercises/abduct/poster.webp",
+    "duration": 5,
+    "fileSize": 129987,
+    "posterSize": 13588,
+    "phases": [
+      {
+        "label": "골반 고정",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "무릎 바깥으로",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "바깥 패드 밀기",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "시작 간격으로",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "골반 고정 → 시작 간격으로",
+    "camera": "고정 사선"
+  },
+  "adduct": {
+    "src": "./media/exercises/adduct/demo.mp4",
+    "fallbackSrc": "./media/exercises/adduct/demo.webm",
+    "fallbackSize": 190523,
+    "poster": "./media/exercises/adduct/poster.webp",
+    "duration": 5,
+    "fileSize": 135540,
+    "posterSize": 12958,
+    "phases": [
+      {
+        "label": "넓은 간격 준비",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "양다리 안쪽으로",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "안쪽 패드 모으기",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "천천히 벌리기",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "넓은 간격 준비 → 천천히 벌리기",
+    "camera": "고정 사선"
+  },
+  "calf": {
+    "src": "./media/exercises/calf/demo.mp4",
+    "fallbackSrc": "./media/exercises/calf/demo.webm",
+    "fallbackSize": 152013,
+    "poster": "./media/exercises/calf/poster.webp",
+    "duration": 4,
+    "fileSize": 88042,
+    "posterSize": 8906,
+    "phases": [
+      {
+        "label": "발볼 지지",
+        "start": 0,
+        "end": 0.48
+      },
+      {
+        "label": "뒤꿈치 들어 올리기",
+        "start": 0.48,
+        "end": 1.84
+      },
+      {
+        "label": "상단 유지",
+        "start": 1.84,
+        "end": 2.48
+      },
+      {
+        "label": "뒤꿈치 내리기",
+        "start": 2.48,
+        "end": 4
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "발볼 지지 → 뒤꿈치 내리기",
+    "camera": "고정 사선"
+  },
+  "tib": {
+    "src": "./media/exercises/tib/demo.mp4",
+    "fallbackSrc": "./media/exercises/tib/demo.webm",
+    "fallbackSize": 123217,
+    "poster": "./media/exercises/tib/poster.webp",
+    "duration": 4,
+    "fileSize": 53844,
+    "posterSize": 8060,
+    "phases": [
+      {
+        "label": "벽에 기대기",
+        "start": 0,
+        "end": 0.48
+      },
+      {
+        "label": "발끝 들어 올리기",
+        "start": 0.48,
+        "end": 1.84
+      },
+      {
+        "label": "앞정강이 수축",
+        "start": 1.84,
+        "end": 2.48
+      },
+      {
+        "label": "발끝 내리기",
+        "start": 2.48,
+        "end": 4
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "벽에 기대기 → 발끝 내리기",
+    "camera": "고정 사선"
+  },
+  "back": {
+    "src": "./media/exercises/back/demo.mp4",
+    "fallbackSrc": "./media/exercises/back/demo.webm",
+    "fallbackSize": 160110,
+    "poster": "./media/exercises/back/poster.webp",
+    "duration": 5,
+    "fileSize": 84812,
+    "posterSize": 9734,
+    "phases": [
+      {
+        "label": "패드에 골반 지지",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "고관절에서 굽히기",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "하단 제어",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "몸통 일직선 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "패드에 골반 지지 → 몸통 일직선 복귀",
+    "camera": "고정 사선"
+  },
+  "side": {
+    "src": "./media/exercises/side/demo.mp4",
+    "fallbackSrc": "./media/exercises/side/demo.webm",
+    "fallbackSize": 214898,
+    "poster": "./media/exercises/side/poster.webp",
+    "duration": 6,
+    "fileSize": 130360,
+    "posterSize": 6834,
+    "phases": [
+      {
+        "label": "팔꿈치 측면 지지",
+        "start": 0,
+        "end": 0.72
+      },
+      {
+        "label": "윗팔을 아래로",
+        "start": 0.72,
+        "end": 2.76
+      },
+      {
+        "label": "가슴 아래로 리치",
+        "start": 2.76,
+        "end": 3.72
+      },
+      {
+        "label": "가슴 열기",
+        "start": 3.72,
+        "end": 6
+      }
+    ],
+    "reviewNotes": "전완 지지 리치스루 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "전완 지지 리치스루",
+    "camera": "고정 사선"
+  },
+  "crunch": {
+    "src": "./media/exercises/crunch/demo.mp4",
+    "fallbackSrc": "./media/exercises/crunch/demo.webm",
+    "fallbackSize": 179926,
+    "poster": "./media/exercises/crunch/poster.webp",
+    "duration": 5,
+    "fileSize": 120158,
+    "posterSize": 8360,
+    "phases": [
+      {
+        "label": "무릎 굽혀 준비",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "골반 말아 올리기",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "골반 후방경사",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "천천히 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "무릎 굽혀 준비 → 천천히 복귀",
+    "camera": "고정 사선"
+  },
+  "single": {
+    "src": "./media/exercises/single/demo.mp4",
+    "fallbackSrc": "./media/exercises/single/demo.webm",
+    "fallbackSize": 233475,
+    "poster": "./media/exercises/single/poster.webp",
+    "duration": 6,
+    "fileSize": 188379,
+    "posterSize": 9152,
+    "phases": [
+      {
+        "label": "한발 지지",
+        "start": 0,
+        "end": 0.72
+      },
+      {
+        "label": "반대 다리 뻗어 힌지",
+        "start": 0.72,
+        "end": 2.76
+      },
+      {
+        "label": "몸통과 다리 균형",
+        "start": 2.76,
+        "end": 3.72
+      },
+      {
+        "label": "무릎 드라이브",
+        "start": 3.72,
+        "end": 6
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "한발 지지 → 무릎 드라이브",
+    "camera": "고정 사선"
+  },
+  "march": {
+    "src": "./media/exercises/march/demo.mp4",
+    "fallbackSrc": "./media/exercises/march/demo.webm",
+    "fallbackSize": 151542,
+    "poster": "./media/exercises/march/poster.webp",
+    "duration": 4,
+    "fileSize": 140882,
+    "posterSize": 10396,
+    "phases": [
+      {
+        "label": "한손 중량 지지",
+        "start": 0,
+        "end": 0.35
+      },
+      {
+        "label": "반대 무릎 들기",
+        "start": 0.35,
+        "end": 2.0
+      },
+      {
+        "label": "발 바꾸기",
+        "start": 2.0,
+        "end": 3.55
+      },
+      {
+        "label": "양발로 복귀",
+        "start": 3.55,
+        "end": 4
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "한손 중량 지지 → 양발로 복귀",
+    "camera": "고정 사선"
+  },
+  "airplane": {
+    "src": "./media/exercises/airplane/demo.mp4",
+    "fallbackSrc": "./media/exercises/airplane/demo.webm",
+    "fallbackSize": 206910,
+    "poster": "./media/exercises/airplane/poster.webp",
+    "duration": 5.5,
+    "fileSize": 128257,
+    "posterSize": 7998,
+    "phases": [
+      {
+        "label": "한발 힌지 지지",
+        "start": 0.0,
+        "end": 0.66
+      },
+      {
+        "label": "골반 열기",
+        "start": 0.66,
+        "end": 2.53
+      },
+      {
+        "label": "열린 자세 제어",
+        "start": 2.53,
+        "end": 3.41
+      },
+      {
+        "label": "골반 닫기",
+        "start": 3.41,
+        "end": 5.5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "한발 힌지 지지 → 골반 닫기",
+    "camera": "고정 사선"
+  },
+  "row": {
+    "src": "./media/exercises/row/demo.mp4",
+    "fallbackSrc": "./media/exercises/row/demo.webm",
+    "fallbackSize": 187389,
+    "poster": "./media/exercises/row/poster.webp",
+    "duration": 5,
+    "fileSize": 117888,
+    "posterSize": 13908,
+    "phases": [
+      {
+        "label": "시트에 앉아 준비",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "그립을 몸쪽으로",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "등과 팔꿈치 제어",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "팔을 앞으로",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "시트에 앉아 준비 → 팔을 앞으로",
+    "camera": "고정 사선"
+  },
+  "bench": {
+    "src": "./media/exercises/bench/demo.mp4",
+    "fallbackSrc": "./media/exercises/bench/demo.webm",
+    "fallbackSize": 190057,
+    "poster": "./media/exercises/bench/poster.webp",
+    "duration": 5,
+    "fileSize": 123909,
+    "posterSize": 14380,
+    "phases": [
+      {
+        "label": "벤치에 누워 준비",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "덤벨 밀기",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "상단 제어",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "가슴 옆으로 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "벤치에 누워 준비 → 가슴 옆으로 복귀",
+    "camera": "고정 사선"
+  },
+  "deadbug": {
+    "src": "./media/exercises/deadbug/demo.mp4",
+    "fallbackSrc": "./media/exercises/deadbug/demo.webm",
+    "fallbackSize": 207742,
+    "poster": "./media/exercises/deadbug/poster.webp",
+    "duration": 6,
+    "fileSize": 104137,
+    "posterSize": 5982,
+    "phases": [
+      {
+        "label": "양팔과 무릎 준비",
+        "start": 0,
+        "end": 0.55
+      },
+      {
+        "label": "반대 팔과 다리 뻗기",
+        "start": 0.55,
+        "end": 2.8
+      },
+      {
+        "label": "중앙 복귀",
+        "start": 2.8,
+        "end": 3.56
+      },
+      {
+        "label": "반대쪽 교대",
+        "start": 3.56,
+        "end": 6
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "양팔과 무릎 준비 → 반대쪽 교대",
+    "camera": "고정 사선"
+  },
+  "hollow": {
+    "src": "./media/exercises/hollow/demo.mp4",
+    "fallbackSrc": "./media/exercises/hollow/demo.webm",
+    "fallbackSize": 221777,
+    "poster": "./media/exercises/hollow/poster.webp",
+    "duration": 7,
+    "fileSize": 90668,
+    "posterSize": 7118,
+    "phases": [
+      {
+        "label": "무릎 굽혀 준비",
+        "start": 0,
+        "end": 0.65
+      },
+      {
+        "label": "팔과 다리 뻗기",
+        "start": 0.65,
+        "end": 1.8
+      },
+      {
+        "label": "할로우 자세 3초 유지",
+        "start": 1.8,
+        "end": 5.0
+      },
+      {
+        "label": "무릎 굽혀 복귀",
+        "start": 5.0,
+        "end": 7
+      }
+    ],
+    "reviewNotes": "짧은 할로우 홀드 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "짧은 할로우 홀드",
+    "camera": "고정 사선"
+  },
+  "pallof": {
+    "src": "./media/exercises/pallof/demo.mp4",
+    "fallbackSrc": "./media/exercises/pallof/demo.webm",
+    "fallbackSize": 160510,
+    "poster": "./media/exercises/pallof/poster.webp",
+    "duration": 5,
+    "fileSize": 70949,
+    "posterSize": 9558,
+    "phases": [
+      {
+        "label": "가슴 앞에 그립",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "양손 앞으로 밀기",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "회전 저항 유지",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "가슴으로 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "가슴 앞에 그립 → 가슴으로 복귀",
+    "camera": "고정 사선"
+  },
+  "landmine": {
+    "src": "./media/exercises/landmine/demo.mp4",
+    "fallbackSrc": "./media/exercises/landmine/demo.webm",
+    "fallbackSize": 213532,
+    "poster": "./media/exercises/landmine/poster.webp",
+    "duration": 5.5,
+    "fileSize": 173141,
+    "posterSize": 10128,
+    "phases": [
+      {
+        "label": "한쪽 상단 준비",
+        "start": 0.0,
+        "end": 0.66
+      },
+      {
+        "label": "고정축 따라 중앙으로",
+        "start": 0.66,
+        "end": 2.53
+      },
+      {
+        "label": "반대쪽에 도달",
+        "start": 2.53,
+        "end": 3.41
+      },
+      {
+        "label": "원호 따라 복귀",
+        "start": 3.41,
+        "end": 5.5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "한쪽 상단 준비 → 원호 따라 복귀",
+    "camera": "고정 사선"
+  },
+  "drag": {
+    "src": "./media/exercises/drag/demo.mp4",
+    "fallbackSrc": "./media/exercises/drag/demo.webm",
+    "fallbackSize": 234741,
+    "poster": "./media/exercises/drag/poster.webp",
+    "duration": 6,
+    "fileSize": 140703,
+    "posterSize": 11516,
+    "phases": [
+      {
+        "label": "플랭크 지지",
+        "start": 0,
+        "end": 0.65
+      },
+      {
+        "label": "반대 손으로 잡기",
+        "start": 0.65,
+        "end": 1.6
+      },
+      {
+        "label": "케틀벨 가로 당기기",
+        "start": 1.6,
+        "end": 3.0
+      },
+      {
+        "label": "반대편 반복",
+        "start": 3.0,
+        "end": 6
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "플랭크 지지 → 반대편 반복",
+    "camera": "고정 사선"
+  },
+  "standbottom": {
+    "src": "./media/exercises/standbottom/demo.mp4",
+    "fallbackSrc": "./media/exercises/standbottom/demo.webm",
+    "fallbackSize": 170903,
+    "poster": "./media/exercises/standbottom/poster.webp",
+    "duration": 5,
+    "fileSize": 67167,
+    "posterSize": 9132,
+    "phases": [
+      {
+        "label": "랙 위치",
+        "start": 0,
+        "end": 0.6
+      },
+      {
+        "label": "위로 프레스",
+        "start": 0.6,
+        "end": 2.3
+      },
+      {
+        "label": "뒤집은 벨 지지",
+        "start": 2.3,
+        "end": 3.1
+      },
+      {
+        "label": "랙으로 복귀",
+        "start": 3.1,
+        "end": 5
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "랙 위치 → 랙으로 복귀",
+    "camera": "고정 사선"
+  },
+  "standwind": {
+    "src": "./media/exercises/standwind/demo.mp4",
+    "fallbackSrc": "./media/exercises/standwind/demo.webm",
+    "fallbackSize": 229866,
+    "poster": "./media/exercises/standwind/poster.webp",
+    "duration": 6,
+    "fileSize": 167113,
+    "posterSize": 9734,
+    "phases": [
+      {
+        "label": "양발 지지",
+        "start": 0,
+        "end": 0.72
+      },
+      {
+        "label": "고관절을 뒤로",
+        "start": 0.72,
+        "end": 2.76
+      },
+      {
+        "label": "반대 손으로 도달",
+        "start": 2.76,
+        "end": 3.72
+      },
+      {
+        "label": "몸통 세우기",
+        "start": 3.72,
+        "end": 6
+      }
+    ],
+    "reviewNotes": "명세의 기본 동작 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "양발 지지 → 몸통 세우기",
+    "camera": "고정 사선"
+  },
+  "warm": {
+    "src": "./media/exercises/warm/demo.mp4",
+    "fallbackSrc": "./media/exercises/warm/demo.webm",
+    "fallbackSize": 386203,
+    "poster": "./media/exercises/warm/poster.webp",
+    "duration": 9,
+    "fileSize": 239077,
+    "posterSize": 9796,
+    "phases": [
+      {
+        "label": "어깨 앞뒤로 돌리기",
+        "start": 0,
+        "end": 3.0
+      },
+      {
+        "label": "골반 접어 힌지",
+        "start": 3.0,
+        "end": 5.9
+      },
+      {
+        "label": "발목 앞뒤 이동",
+        "start": 5.9,
+        "end": 8.15
+      },
+      {
+        "label": "선 자세 복귀",
+        "start": 8.15,
+        "end": 9
+      }
+    ],
+    "reviewNotes": "어깨 돌리기 · 힌지 · 발목 이동 시연 초안입니다. 관절 정렬과 기구 접촉은 코치 검수 전입니다.",
+    "variant": "어깨 돌리기 · 힌지 · 발목 이동",
+    "camera": "고정 사선"
   }
 };
 const ids = "bike halo pull dip rdl bottom roll extrot reverse wrist pron sup raise pogo seatedjump swing oneswing clean throw tgu half wind gtoh trx fore boxsq legext legcurl abduct adduct calf tib back side crunch tantrum single march airplane row bench deadbug hollow pallof landmine drag standbottom standwind warm".split(' ');
-export const mediaById = Object.fromEntries(ids.map(id => [id, draft[id] || { ...pending, id: id + "-media", exerciseId: id }]));
+export const mediaById = Object.fromEntries(ids.map(id => [id, { ...(draft[id] ? {...shared,...draft[id]} : pending), id: id + "-media", exerciseId: id }]));

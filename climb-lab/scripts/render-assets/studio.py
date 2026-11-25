@@ -53,6 +53,7 @@ def skin_colors(verts,mode):
     colors[face]=[217,220,221]
     eye=(y>.718)&(y<.755)&(abs(x)>.018)&(abs(x)<.065)&(z>.135)
     colors[eye]=[168,177,183]
+    if mode=='neutral':return colors
     def region(center,radii):
         return ((x-center[0])/radii[0])**2+((y-center[1])/radii[1])**2+((z-center[2])/radii[2])**2
     areas=[]
@@ -135,7 +136,7 @@ class Studio:
         p[:,:2]*=self.scale;p[:,:2]+=[self.w/2,self.h/2]
         return p
 
-    def frame(self,body,grip,orient):
+    def frame(self,body,grip=None,orient=None,equipment=None):
         img=self.bg.copy()
         zbuf=np.full((self.h,self.w),-100.)
         # Soft contact and cast shadows on a continuous studio floor.
@@ -153,6 +154,10 @@ class Studio:
             contact=body[(body[:,1]<.07)&(body[:,0]*side>0)]
             if len(contact)>3: img=shadow(contact,(0.,0.),.32,.013)
         draw(img,zbuf,self.project(body),body,self.bodyfaces,self.bodycolors)
-        o,f,c=self.obj; op=o@orient.T+grip
-        draw(img,zbuf,self.project(op),op,f,c)
+        if grip is not None:
+            o,f,c=self.obj; op=o@orient.T+grip
+            draw(img,zbuf,self.project(op),op,f,c)
+        if equipment is not None:
+            op,f,c=equipment
+            draw(img,zbuf,self.project(op),op,f,c)
         return img

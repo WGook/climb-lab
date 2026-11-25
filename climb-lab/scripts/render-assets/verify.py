@@ -51,6 +51,8 @@ def verify():
         row.update(webmBytes=alt.stat().st_size,posterBytes=(path.parent/'poster.webp').stat().st_size)
         results[name]=row
         print(name,row,flush=True)
+    from verify_extra import verify_all
+    results.update(verify_all())
     (ROOT/'docs/media-qa.json').write_text(json.dumps(results,indent=2)+'\n')
 
 if __name__=='__main__':verify()

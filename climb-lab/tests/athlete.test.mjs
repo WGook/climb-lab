@@ -4,7 +4,7 @@ import { buildPlan,recommend } from '../src/domain.js';
 import {
   beginSession,readStore,stepDone,stepKey,doneCount,logSet,controlTimer,elapsedMs,toggleSession,moveTo,finishSession,
   reopenSession,rawBackup,exportCsv,importBackup,preImportBackup,updatePrefs,toggleFavorite,markViewed,clearLocal,
-  storageWarning,updateHistory,replaceBlock,saveDraft,skipCurrent
+  storageWarning,updateHistory,replaceBlock,saveDraft,skipCurrent,saveExerciseNote
 } from '../src/athlete.js';
 const mem=new Map();
 Object.defineProperty(globalThis,'localStorage',{value:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},configurable:true});
@@ -97,4 +97,31 @@ test('substitution after logging a later circuit set yields unique steps',()=>{
   const requested=buildPlan('A',{choices});
   replaceBlock(a.id,requested,'a-accessory');
   const keys=active().steps.map(stepKey);assert.equal(new Set(keys).size,keys.length);assert.equal(doneCount(active()),1);
+});
+
+test('exercise notes and optional reference URLs migrate, round-trip, merge by exercise and clear independently',()=>{
+  const legacy=readStore();delete legacy.exerciseNotes;
+  importBackup(JSON.stringify(legacy));
+  saveExerciseNote('halo','  숨을 길게  ','https://videos.example.edu/watch?clip=1&t=5');
+  saveExerciseNote('rdl','바를 몸에 가깝게','');
+  const backup=rawBackup();clearLocal();importBackup(backup);
+  assert.deepEqual(readStore().exerciseNotes.halo,{note:'숨을 길게',url:'https://videos.example.edu/watch?clip=1&t=5'});
+  saveExerciseNote('halo','새 메모','');
+  importBackup(backup);importBackup(JSON.stringify(legacy));
+  assert.equal(readStore().exerciseNotes.halo.note,'새 메모');
+  assert.equal(readStore().exerciseNotes.halo.url,'');
+  saveExerciseNote('halo','','');
+  assert.equal(readStore().exerciseNotes.halo,undefined);
+  assert.ok(readStore().exerciseNotes.rdl);
+});
+test('invalid reference URLs are rejected on both save and backup import without modifying existing notes',()=>{
+  saveExerciseNote('pogo','촬영본 찾기','https://coach.example.org/pogo');
+  const original=rawBackup();
+  for(const bad of ['javascript:alert(1)','data:text/plain,sample','ftp://example.org/a','https://user:pass@example.org/video']){
+    assert.throws(()=>saveExerciseNote('pogo','',bad));
+    const incoming=JSON.parse(original);incoming.exerciseNotes.pogo.url=bad;
+    assert.throws(()=>importBackup(JSON.stringify(incoming)));
+    assert.equal(rawBackup(),original);
+  }
+  assert.throws(()=>saveExerciseNote('__proto__','', 'https://example.org'));
 });

@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium, webkit } from 'playwright';
+import {mediaById} from '../src/media.js';
 
 const base=process.env.CLIMB_TEST_URL||'http://127.0.0.1:5173/';
 const engines={chromium,webkit};
@@ -174,6 +175,64 @@ async function checkLibrary(page) {
   await page.locator('.detail-lead h1').waitFor();
   assert.ok((await store(page)).favorites.includes('tgu'));
 }
+async function allMedia(page) {
+  const pending=[];
+  for(const media of Object.values(mediaById)){
+    await route(page,'exercise/'+media.exerciseId);
+    const video=page.locator('.player video');
+    if(!media.src){
+      await page.locator('.player.pending').waitFor();
+      assert.equal(await video.count(),0);
+      await page.locator('[data-edit-note]').waitFor();
+      pending.push(media.exerciseId);
+      continue;
+    }
+    await video.waitFor();
+    assert.equal(await video.locator('source').first().getAttribute('src'),media.src);
+    await page.locator('[data-phase="1"]').click();
+    await page.waitForFunction(time=>{
+      const v=document.querySelector('.player video');
+      return v && v.videoWidth===576 && v.videoHeight===720 && !v.seeking && v.readyState>=2 && Math.abs(v.currentTime-time)<.15;
+    },media.phases[1].start,{timeout:10000});
+  }
+  assert.deepEqual(pending.sort(),['pogo','seatedjump','tantrum']);
+}
+async function referenceNotes(page) {
+  const url='https://video.example.org/demo/6?t=20&repeat=1';
+  await route(page,'exercise/halo');
+  await page.locator('[data-edit-note]').click();
+  const form=page.locator('.journal-form');
+  await form.locator('[name=note]').fill('케이블 높이 <나의 메모>');
+  await form.locator('[name=videoUrl]').fill(url);
+  await form.getByRole('button',{name:'저장',exact:true}).click();
+  await page.reload();
+  assert.match(await page.locator('.journal-text').innerText(),/<나의 메모>/);
+  assert.equal(await page.locator('.player .reference-badge').getAttribute('href'),url);
+  await route(page,'home');
+  const card=page.locator('.exercise-card').filter({has:page.locator('[data-favorite="halo"]')});
+  await card.locator('.reference-badge').waitFor();
+  assert.equal(await card.locator('.reference-badge').getAttribute('href'),url);
+  await page.context().route('https://video.example.org/**',r=>r.fulfill({status:200,body:'Reference'}));
+  const popupPromise=page.waitForEvent('popup');
+  await card.locator('.reference-badge').click();
+  const popup=await popupPromise;
+  await popup.waitForLoadState();
+  assert.equal(popup.url(),url);
+  assert.equal(await popup.evaluate(()=>window.opener===null),true);
+  await popup.close();
+  await route(page,'program/A');
+  assert.equal(await page.locator('.rx-holder .reference-badge').getAttribute('href'),url);
+  await route(page,'library');
+  await page.locator('#ex-search').fill('헤일로');
+  await page.locator('.library-results .reference-badge').waitFor();
+  await page.locator('.exercise-preview[href="#exercise/halo"]').click();
+  await page.locator('[data-edit-note]').click();
+  await form.locator('[name=videoUrl]').fill('');
+  await form.getByRole('button',{name:'저장',exact:true}).click();
+  await form.waitFor({state:'hidden'});
+  assert.equal(await page.locator('.player .reference-badge').count(),0);
+  assert.match(await page.locator('.journal-text').innerText(),/메모/);
+}
 async function exerciseFlow(page) {
   await route(page,'home');
   assert.match(await page.locator('.hero-kicker').innerText(),/GROUP A/);
@@ -263,8 +322,10 @@ try {
       page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text());});
       page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
       await exerciseFlow(page);
+      await referenceNotes(page);
+      await allMedia(page);
       assert.deepEqual(errors,[]);
-      console.log(name+' '+browser.version()+' · A/B/C sessions, persisted rest timer and drafts, gated choices, active swaps, side logs, search, playback controls and 5 viewports passed.');
+      console.log(name+' '+browser.version()+' · A/B/C sessions, persisted rest timer and drafts, gated choices, active swaps, side logs, search, 46 video seeks, exercise notes/reference links and 5 viewports passed.');
     } catch(err) {
       if(errors.length)console.error(errors.join('\n'));
       throw err;

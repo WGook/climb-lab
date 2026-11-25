@@ -239,6 +239,6 @@ class Human:
                     pos=self.joint(name)
                     tangent=unit(self.tail[name]-self.head[name])
                     axis=unit(np.cross(tangent,palm))
-                    accumulated=accumulated@rot(axis,angle*(.48 if finger==1 else 1))
+                    accumulated=accumulated@rot(axis,angle*float(closed)*(.48 if finger==1 else 1))
                     self.segment(name,r@accumulated,pos)
         return wrist + r@offset

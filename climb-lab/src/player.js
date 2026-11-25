@@ -1,3 +1,4 @@
+import {attachExerciseNotes} from './exercise-notes.js';
 import {mediaById} from './media.js';
 import {studySrc} from './dashboard.js';
 import {exerciseById} from './domain.js';
@@ -7,7 +8,7 @@ export function renderMedia(el,id){
  const media=mediaById[id],ex=exerciseById[id];
  if(!ex){el.innerHTML='';return ()=>{};}
  if(!media?.src){
-  const img=studySrc(id);el.innerHTML='<section class="player pending">'+(img?'<img class="study-poster" src="'+img+'" alt="'+esc(ex.nameKo)+' 정적 참고 삽화">':'<div class="guide-header">'+icon('book',30)+'</div>')+'<div class="pending-caption"><b>동작 영상 제작 예정</b><p>'+esc(media?.reviewNotes||'아래 수행 방법을 확인하세요. 이 동작은 영상 검수 대기 중입니다.')+'</p><div class="phase-tags">'+(ex.phases||[]).map((p,i)=>'<span>'+(i+1)+' · '+esc(p)+'</span>').join('')+'</div></div></section>';return ()=>{};
+  const img=studySrc(id);el.innerHTML='<section class="player pending">'+(img?'<img class="study-poster" src="'+img+'" alt="'+esc(ex.nameKo)+' 정적 참고 삽화">':'<div class="guide-header">'+icon('book',30)+'</div>')+'<div class="pending-caption"><b>동작 영상 제작 예정</b><p>'+esc(media?.reviewNotes||'아래 수행 방법을 확인하세요. 이 동작은 영상 검수 대기 중입니다.')+'</p><div class="phase-tags">'+(ex.phases||[]).map((p,i)=>'<span>'+(i+1)+' · '+esc(p)+'</span>').join('')+'</div></div></section>';attachExerciseNotes(el,id);return ()=>{};
  }
  const prefs=readStore().prefs;
  const manual=Boolean(prefs.reducedMotion||matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -32,6 +33,7 @@ export function renderMedia(el,id){
  el.querySelector('[data-loop]').onclick=e=>{video.loop=!video.loop;e.currentTarget.setAttribute('aria-pressed',String(video.loop));};
  el.querySelector('[data-flip]').onclick=e=>{const active=video.classList.toggle('mirrored');e.currentTarget.setAttribute('aria-pressed',String(active));msg.textContent=active?'좌우 반전 · 시범의 지지측과 중량측이 화면에서 반대로 보입니다.':'';};
  const expand=el.querySelector('[data-expand]');expand.onclick=async()=>{if(document.fullscreenElement){await document.exitFullscreen();return;}if(player.classList.contains('expanded')){player.classList.remove('expanded');expand.setAttribute('aria-label','화면 확대');return;}if(player.requestFullscreen){try{await player.requestFullscreen();return;}catch{/* iOS uses an in-app expanded player. */}}player.classList.add('expanded');expand.setAttribute('aria-label','확대 닫기');};
+ attachExerciseNotes(el,id);
  const vis=()=>{if(document.hidden)video.pause();};
  const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)video.pause();}):null;
  observer?.observe(video);document.addEventListener('visibilitychange',vis);sync();
