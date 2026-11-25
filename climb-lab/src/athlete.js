@@ -1,4 +1,5 @@
 import { requireWriter,canWrite } from './storage-owner.js';
+import { dateOf, linkedSession, localDay, sessionDay, validEntryId, validateCalendarEntry } from './calendar-domain.js';
 import { normalizeReferenceUrl } from './reference-url.js';
 import { sequence, exerciseById } from './domain.js';
 import { isCustomId,validTargetLoad,validateCustomGroup,customModeLabels } from './custom-domain.js';
@@ -21,7 +22,7 @@ const str = (v, max=500) => typeof v === 'string' && v.length <= max;
 const bounded = (v,min,max) => finite(v) && v >= min && v <= max;
 const check = (ok, msg='백업의 데이터 형식을 확인해 주세요.') => { if (!ok) throw new Error(msg); };
 const clone = o => JSON.parse(JSON.stringify(o));
-const fresh = () => ({version:2, prefs:clone(prefs), exerciseNotes:{}, customGroups:[], history:[], active:null, favorites:[], recent:[], legacy:null});
+const fresh = () => ({version:2, prefs:clone(prefs), exerciseNotes:{}, customGroups:[], calendarEntries:[], history:[], active:null, favorites:[], recent:[], legacy:null});
 const uid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 let warning='';
 export const storageWarning = () => warning;
@@ -68,6 +69,8 @@ function validatePersonalSnapshot(session) {
 }
 function validateSession(s, active) {
   check(isObject(s) && str(s.id,128) && s.id);
+  check(s.calendarDay===undefined || dateOf(s.calendarDay));
+  check(s.calendarEntryId===undefined || validEntryId(s.calendarEntryId));
   const personal=isCustomId(s.routineId);
   const maxMinutes=personal?1000000:600;
   check(personal || GROUPS.includes(s.routineId));
@@ -135,6 +138,10 @@ function validateStore(s) {
     check(Object.hasOwn(exerciseById,id) && isObject(entry) && str(entry.note,4000) && str(entry.url,4096));
     entry.url=normalizeReferenceUrl(entry.url);
   }
+  if(s.calendarEntries===undefined)s.calendarEntries=[];
+  check(Array.isArray(s.calendarEntries) && s.calendarEntries.length<=20000);
+  s.calendarEntries.forEach(validateCalendarEntry);
+  check(new Set(s.calendarEntries.map(e=>e.id)).size===s.calendarEntries.length,'중복된 달력 항목이 있습니다.');
   if(s.customGroups===undefined) s.customGroups=[]; // Additive migration of the original v2 record.
   check(Array.isArray(s.customGroups));
   s.customGroups.forEach(validateCustomGroup);
@@ -211,6 +218,47 @@ export function deleteCustomGroup(id) {
   check(isCustomId(id),'개인 그룹 ID를 확인해 주세요.');
   return mutate(s=>{s.customGroups=s.customGroups.filter(group=>group.id!==id);});
 }
+export function saveCalendarEntry(input,at=Date.now()){
+  return mutate(s=>{
+    const previous=input.id ? s.calendarEntries.find(e=>e.id===input.id) : null;
+    if(input.id){
+      check(previous && previous.revision===input.revision,'달력 항목이 변경되었습니다. 다시 열어 주세요.');
+      check(!linkedSession(s,input.id),'훈련 기록과 연결된 일정입니다.');
+    }else check(s.calendarEntries.length<20000,'달력 저장 한도에 도달했습니다.');
+    const routineId=input.routineId ?? null;
+    let groupSnapshot=null;
+    if(isCustomId(routineId)){
+      groupSnapshot=previous?.routineId===routineId ? previous.groupSnapshot : s.customGroups.find(g=>g.id===routineId);
+      check(groupSnapshot,'저장된 개인 그룹을 선택하세요.');
+      check(input.groupRevision==null || groupSnapshot.revision===input.groupRevision,'개인 그룹이 변경되었습니다. 일정을 다시 열어 주세요.');
+    }
+    const entry={id:previous?.id || 'day-'+uid(),revision:(previous?.revision||0)+1,date:input.date,
+      status:input.status,routineId,title:input.title?.trim(),notes:(input.notes??'').trim(),
+      exerciseIds:[...(input.exerciseIds||[])],groupSnapshot};
+    validateCalendarEntry(entry);
+    check(entry.status!=='done' || entry.date<=localDay(at),'수행 기록은 오늘 또는 지난 날짜에 저장하세요.');
+    if(previous)s.calendarEntries[s.calendarEntries.indexOf(previous)]=entry;
+    else s.calendarEntries.push(entry);
+    return entry;
+  });
+}
+export function linkCalendarSession(id,revision,sessionId){
+  return mutate(s=>{
+    const entry=s.calendarEntries.find(e=>e.id===id),session=s.history.find(h=>h.id===sessionId);
+    check(entry && entry.revision===revision && entry.status==='planned' && !linkedSession(s,id) &&
+      session && !session.calendarEntryId && session.routineId===entry.routineId && sessionDay(session)===entry.date,
+      '같은 날짜와 그룹의 연결 가능한 세션을 확인하세요.');
+    session.calendarEntryId=id;
+  });
+}
+export function deleteCalendarEntry(id,revision){
+  return mutate(s=>{
+    const entry=s.calendarEntries.find(e=>e.id===id);
+    check(entry && entry.revision===revision,'달력 항목이 변경되었습니다. 다시 열어 주세요.');
+    check(!linkedSession(s,id),'훈련 기록과 연결된 일정입니다.');
+    s.calendarEntries=s.calendarEntries.filter(e=>e.id!==id);
+  });
+}
 export function toggleFavorite(id) {
   check(Object.hasOwn(exerciseById,id));
   return mutate(s=>{s.favorites=s.favorites.includes(id)?s.favorites.filter(x=>x!==id):[...s.favorites,id];return s.favorites;});
@@ -226,11 +274,18 @@ function resume(c,at) { if(c.start===null)c.start=at; }
 const restState = () => ({shown:false,clock:clock(),target:0,logId:null});
 export function beginSession(plan, options={}, at=Date.now()) {
   return mutate(s=>{
+    if(options.calendarEntryId){
+      const entry=s.calendarEntries.find(e=>e.id===options.calendarEntryId);
+      check(entry && entry.status==='planned' && entry.routineId===plan.routineId && entry.date<=localDay(at) &&
+        entry.revision===options.calendarRevision,'일정이 변경되었거나 아직 시작할 날짜가 아닙니다.');
+      check(!s.active && !linkedSession(s,entry.id),'이미 시작한 훈련이 있습니다.');
+    }
     if(s.active) return s.active;
     const steps=sequence(plan);
     check(steps.length>0,'계획에 운동이 없습니다.');
     s.active={
       id:uid(),routineId:plan.routineId,revisionSnapshot:plan.revision,plan:clone(plan),steps,
+      calendarDay:localDay(at),...(options.calendarEntryId?{calendarEntryId:options.calendarEntryId}:{}),
       status:'active',startAt:at,endAt:null,plannedDuration:plan.plannedMinutes*60,actualDuration:0,
       readinessNotes:[options.readiness ?? s.prefs.readiness].flat().join(' · '),
       choices:clone(options.choices || plan.choices || {}),changes:[],setLogs:[],skipped:[],cursor:0,drafts:{},
@@ -460,7 +515,9 @@ export function importBackup(raw){
   let added=0;
   for(const h of data.history) if(!byId.has(h.id) && current.active?.id!==h.id){byId.set(h.id,h);added++;}
   const groupIds=new Set(current.customGroups.map(g=>g.id));
-  const merged={...data,customGroups:[...current.customGroups,...data.customGroups.filter(g=>!groupIds.has(g.id))],
+  const calendarIds=new Set(current.calendarEntries.map(e=>e.id));
+  const merged={...data,calendarEntries:[...current.calendarEntries,...data.calendarEntries.filter(e=>!calendarIds.has(e.id))],
+    customGroups:[...current.customGroups,...data.customGroups.filter(g=>!groupIds.has(g.id))],
     exerciseNotes:{...data.exerciseNotes,...current.exerciseNotes},
     active:current.active || (byId.has(data.active?.id)?null:data.active),
     history:[...byId.values()].sort((a,b)=>b.endAt-a.endAt),favorites:[...new Set([...current.favorites,...data.favorites])],

@@ -39,6 +39,10 @@ for(const engine of [chromium,webkit]){
  assert.equal(await page.evaluate(async src=>(await caches.match(src))?.status,clip.src),200);
  if(origin){const ended=once(origin,'exit');origin.kill();await ended;}else await ctx.setOffline(true);
  await page.reload();await row.getByRole('button',{name:'저장 해제'}).waitFor();
+ await page.goto(base+'#calendar');await page.locator('[data-cal-action="add"]').click();
+ await page.locator('dialog [name="title"]').fill('오프라인 달력 메모');
+ await page.locator('dialog button[type="submit"]').click();
+ await page.reload();await page.getByRole('heading',{name:'오프라인 달력 메모'}).waitFor();
  await page.goto(base+'#library');await page.locator('.library-results .exercise-card').first().waitFor();
  assert.equal(await page.locator('.library-results .exercise-card').count(),49);
  await page.goto(base+'#exercise/'+clip.exerciseId);await page.locator('video').waitFor();

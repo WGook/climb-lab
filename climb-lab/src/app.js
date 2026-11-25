@@ -2,18 +2,18 @@ import {readStore,toggleFavorite,markViewed,beginSession} from './athlete.js';
 import {renderDashboard,readiness} from './dashboard.js';
 import {icon,mark,esc,dateText,notify,modal} from './ui.js';
 import {sessionGroupName} from './group-browser.js';
-const labels={custom:'내 그룹',home:'대시보드',program:'훈련 프로그램',library:'운동 라이브러리',history:'훈련 기록',settings:'설정',workout:'진행 중인 훈련',exercise:'운동 상세'};
-const paths=['home','program','library','history','settings'];
-function navItem(id,route){const active=route===id||(id==='library'&&route==='exercise')||(id==='program'&&['workout','custom'].includes(route));return '<a href="#'+id+'" class="nav-link '+(active?'active':'')+'" '+(active?'aria-current="page"':'')+'>'+icon(id,19)+'<span>'+labels[id]+'</span></a>';}
+const labels={calendar:'훈련 달력',custom:'내 그룹',home:'대시보드',program:'훈련 프로그램',library:'운동 라이브러리',history:'훈련 기록',settings:'설정',workout:'진행 중인 훈련',exercise:'운동 상세'};
+const paths=['home','program','library','calendar','history','settings'];
+function navItem(id,route){const active=route===id||(id==='library'&&route==='exercise')||(id==='program'&&['workout','custom'].includes(route));return '<a href="#'+id+'" aria-label="'+labels[id]+'" class="nav-link '+(active?'active':'')+'" '+(active?'aria-current="page"':'')+'>'+icon(id,19)+'<span>'+labels[id]+'</span></a>';}
 const brand='<a class="brand" href="#home" aria-label="CLIMB LAB 홈"><span class="brand-symbol">'+mark+'</span><b>CLIMB <em>/</em> LAB</b></a>';
 let dispose=()=>{},generation=0,lastRoute='',detailBack='library',detailRx=null,scrollPos={},lastKey='';
 const app=document.querySelector('#app');
 function navigate(route){if(location.hash==='#'+route)void render();else location.hash=route;}
 function openExercise(id,prescription){detailRx=prescription;detailBack=location.hash.slice(1)||'library';navigate('exercise/'+id);}
 function applyPrefs(prefs){document.documentElement.dataset.theme=prefs.theme||'light';}
-function start(plan){
+function start(plan,entry){
  const s=readStore();if(s.active){modal('진행 중인 훈련','<p>'+esc(sessionGroupName(s.active))+' 기록이 남아 있습니다. 이어서 수행하거나 훈련 화면에서 종료할 수 있습니다.</p><button class="primary-btn wide" data-resume>기존 훈련 이어가기</button>',d=>d.querySelector('[data-resume]').onclick=()=>{d.close();navigate('workout');});return;}
- const begin=()=>{try{beginSession(plan,{readiness:readiness(s.prefs),choices:plan.choices});navigate('workout');}catch(e){notify(e.message);}};
+ const begin=()=>{try{beginSession(plan,{readiness:readiness(s.prefs),choices:plan.choices,calendarEntryId:entry?.id,calendarRevision:entry?.revision});navigate('workout');}catch(e){notify(e.message);}};
  if(s.history.some(x=>new Date(x.endAt).toDateString()===new Date().toDateString())){modal('오늘의 추가 세션','<p>오늘 수행한 훈련이 있습니다. 피로와 다음 클라이밍 일정을 확인하세요.</p><button class="primary-btn wide" data-begin>새 세션 시작</button>',d=>d.querySelector('[data-begin]').onclick=()=>{d.close();begin();});}else begin();
 }
 let addExerciseId=null;
@@ -43,12 +43,13 @@ async function render(){
  const previously=scrollPos[key]||0;
  scrollRestoring=true;lastKey=key;
  const title=labels[route];document.title=title+' · CLIMB / LAB';
- app.innerHTML='<aside class="sidebar"><div class="brand-box">'+brand+'<span>ATHLETIC PERFORMANCE SYSTEM</span></div><nav class="main-nav" aria-label="주 메뉴"><span class="nav-label">WORKSPACE</span>'+paths.slice(0,4).map(i=>navItem(i,route)).join('')+'<div class="nav-divider"></div>'+navItem('settings',route)+'</nav><div class="side-bottom"><div class="profile-icon">'+icon('user',19)+'</div><div><b>개인 워크스페이스</b><span><i></i>로컬 저장 모드</span></div></div></aside><div class="main-area"><div class="topbar"><div class="breadcrumb">'+icon('home',15)+'<a href="#home">워크스페이스</a>'+icon('chev',12)+'<strong>'+title+'</strong></div><div class="mobile-brand">'+brand+'</div><span class="date-tag">'+icon('calendar',15)+dateText(Date.now(),true)+'</span></div><main id="content" tabindex="-1"></main></div><nav class="mobile-nav" aria-label="모바일 주 메뉴">'+paths.map(i=>navItem(i,route)).join('')+'</nav>';
+ app.innerHTML='<aside class="sidebar"><div class="brand-box">'+brand+'<span>ATHLETIC PERFORMANCE SYSTEM</span></div><nav class="main-nav" aria-label="주 메뉴"><span class="nav-label">WORKSPACE</span>'+paths.slice(0,-1).map(i=>navItem(i,route)).join('')+'<div class="nav-divider"></div>'+navItem('settings',route)+'</nav><div class="side-bottom"><div class="profile-icon">'+icon('user',19)+'</div><div><b>개인 워크스페이스</b><span><i></i>로컬 저장 모드</span></div></div></aside><div class="main-area"><div class="topbar"><div class="breadcrumb">'+icon('home',15)+'<a href="#home">워크스페이스</a>'+icon('chev',12)+'<strong>'+title+'</strong></div><div class="mobile-brand">'+brand+'</div><a class="date-tag" href="#calendar" aria-label="오늘의 훈련 달력 열기">'+icon('calendar',15)+dateText(Date.now(),true)+'</a></div><main id="content" tabindex="-1"></main></div><nav class="mobile-nav" aria-label="모바일 주 메뉴">'+paths.map(i=>navItem(i,route)).join('')+'</nav>';
  const root=document.querySelector('#content');
  if(route==='home')renderDashboard(root,ctx);
  else {
   root.innerHTML='<p class="load-message" role="status">불러오는 중입니다…</p>';
   if(route==='custom'){const mod=await import('./custom-editor.js');if(step!==generation)return;const selected=addExerciseId;addExerciseId=null;dispose=mod.renderCustom(root,{...ctx,addExerciseId:selected},arg);}
+  if(route==='calendar'){const mod=await import('./calendar.js');if(step!==generation)return;dispose=mod.renderCalendar(root,ctx,arg);}
   if(route==='program'){const mod=await import('./program.js');if(step!==generation)return;dispose=mod.renderProgram(root,ctx,arg||'A');}
   if(route==='library'||route==='exercise'){const [mod,player]=await Promise.all([import('./library.js'),import('./player.js')]);if(step!==generation)return;mediaRenderer=player.renderMedia;dispose=route==='library'?mod.renderLibrary(root):mod.renderExercise(root,ctx,arg,detailRx);}
   if(['history','settings','workout'].includes(route)){const [mod,player]=await Promise.all([import('./workout.js'),import('./player.js')]);if(step!==generation)return;mediaRenderer=player.renderMedia;dispose=({workout:mod.renderWorkout,history:mod.renderHistory,settings:mod.renderSettings})[route](root,ctx);}

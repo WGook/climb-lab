@@ -1,3 +1,4 @@
+import {localDay} from './calendar-domain.js';
 import {referenceBadge} from './exercise-notes.js';
 import {exercises,exerciseById,routines,recommend} from './domain.js';
 import {readStore,updatePrefs} from './athlete.js';
@@ -33,10 +34,13 @@ export function renderDashboard(root,ctx){
 
  const last=s.history.find(x=>['completed','adjusted'].includes(x.status));
  const plan=s.active?.plan||todayPlan(id,prefs);
+ const today=localDay(),linked=new Set([s.active,...s.history].map(h=>h?.calendarEntryId));
+ const nextDay=s.calendarEntries.filter(e=>e.status==='planned'&&e.date>=today&&!linked.has(e.id)).sort((a,b)=>a.date.localeCompare(b.date))[0];
  const showReady=conds.filter(x=>x!=='정상').join(' · ');
  root.innerHTML='<header class="page-lead"><div class="eyebrow"><i></i>TRAINING OVERVIEW</div><h1>트레이닝 대시보드</h1><p>오늘의 컨디션에 맞춰 클라이밍 보조 훈련을 시작하세요.</p></header>'+
  '<div class="hero-grid"><section class="hero"><div class="hero-image"></div><div class="hero-shade"></div><div class="hero-content"><div class="hero-kicker"><b><i></i>'+ (s.active?'진행 중인 세션':'다음 추천 프로그램')+'</b><span>'+(custom?'내 그룹':'GROUP '+id)+'</span></div><h2 '+(custom?'class="personal-hero-title"':'lang="en"')+'>'+g.hero+'</h2><p>'+g.sub+'</p><div class="hero-actions"><button class="primary-btn start-hero" id="heroStart">'+icon('play',14)+(s.active?'훈련 이어가기':'훈련 시작하기')+'</button><span>'+icon('clock',15)+plan.plannedMinutes+'분</span>'+(custom?'':'<span>'+icon('signal',15)+'RPE '+g.rpe+'</span>')+'</div></div></section>'+
  '<section class="prep-panel"><div class="panel-heading"><span class="prep-icon">'+icon('tune',18)+'</span><h2>오늘의 훈련 설정</h2></div><div class="prep-field"><label>운동 가능 시간</label>'+budgetSelect(budget)+'</div><div class="prep-field"><label for="readyButton">오늘의 컨디션</label><button class="ready-button" id="readyButton"><i class="'+(showReady?'amber':'')+'"></i><span>'+esc(showReady||'정상')+'</span>'+icon('down',15)+'</button></div><div class="rotation"><div><span>프로그램 순환</span><div class="rotation-track">'+['A','B','C'].map(l=>'<span class="rotate-letter '+(recommended===l?'current':'')+'">'+l+'</span>').join('<span class="rotate-line"></span>')+'</div></div><button class="rotation-help" aria-label="프로그램 순환 안내" id="cycleInfo">'+icon('info',16)+'</button></div></section></div>'+
+ (nextDay?'<a class="calendar-next" href="#calendar/'+nextDay.date+'"><span>'+icon('calendar',18)+(nextDay.date===today?'오늘의 운동 일정':'다가오는 운동 일정')+'</span><strong>'+esc(nextDay.title)+'</strong><small>'+esc(nextDay.date)+'</small>'+icon('chev',15)+'</a>':'')+
  (showReady?'<aside class="readiness-note">'+icon('info',18)+'<p>'+esc(conds.filter(c=>readyMessages[c]).map(c=>readyMessages[c]).join(' '))+'</p></aside>':'')+
  '<div class="section-heading"><h2>훈련 프로그램</h2><div class="group-heading-actions">'+createGroupLink()+'<a href="#program/'+recommended+'">전체 보기 '+icon('arrow',14)+'</a></div></div><div class="group-grid">'+['A','B','C'].map(groupCard).join('')+'</div>'+
  (groups.length?'<div class="section-heading"><h2>내 그룹 <small>'+groups.length+'</small></h2><a href="#program/mine">전체 보기 '+icon('arrow',14)+'</a></div>'+personalGroupList(groups.slice(0,3)):'')+

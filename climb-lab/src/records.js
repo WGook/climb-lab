@@ -49,7 +49,7 @@ function files(root,refresh) {
       const file=el.files[0];el.value='';
       if(file.size>24e6)throw new Error('24 MB 이하의 JSON 백업을 선택해 주세요.');
       const raw=await file.text();
-      confirmBox('백업을 복원할까요?','개인 그룹과 세션 기록을 병합하고 설정을 복원합니다. 복원 직전 백업은 설정에서 다운로드할 수 있습니다.','복원',()=>{
+      confirmBox('백업을 복원할까요?','달력, 개인 그룹과 세션 기록을 병합하고 설정을 복원합니다. 복원 직전 백업은 설정에서 다운로드할 수 있습니다.','복원',()=>{
         const n=importBackup(raw);refresh();notify('백업을 복원했습니다. 추가한 세션 '+n+'개');
       });
     }catch(e){notify(e.message);}
@@ -68,7 +68,7 @@ function trends(history,id,rpe) {
   }
   return rows.length?'<div class="w-trend-table"><table><thead><tr>'+['세션','세트','측','중량','횟수','시간','RPE','출력·품질'].map(k=>'<th scope="col">'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>':'<p class="w-note">이 조건에 기록된 세트가 없습니다.</p>';
 }
-function historyDetail(h,draw,ctx){
+export function historyDetail(h,draw,ctx){
   const counts=doneCount(h);
   const wodResults=h.plan.blocks.filter(b=>b.type==='wod').map(b=>{
     const steps=h.steps.filter(p=>p.blockId===b.id);
@@ -147,7 +147,7 @@ export function renderHistory(root,ctx) {
       }).join(''):'<p class="w-note">이 그룹의 기록이 없습니다.</p>')+'</div></div>':
       '<article class="wt-card w-empty"><span class="w-empty-symbol">'+icon('history',34)+'</span><h2>아직 훈련 기록이 없습니다</h2><p>세션을 마치면 수행한 세트와 중량, RPE를 여기에서 확인할 수 있습니다.</p>'+btn('start','프로그램 선택 '+icon('arrow',16),'w-primary')+'</article>')+
       (ids.length?'<article class="wt-card"><h2>운동별 변화</h2><div class="w-fields">'+optField('trendExercise','운동',ids.map(id=>[id,exerciseById[id].nameKo]),exercise)+optField('trendRpe','같은 RPE 비교',[['','모든 RPE'],...rpes.map(v=>[v,'RPE '+v])],rpe)+'</div>'+trends(list,exercise,rpe)+'</article>':'')+
-      '<article class="wt-card"><h3>기록 내보내기 및 복원</h3><p class="w-note">JSON에는 설정과 진행 중인 세션이 포함됩니다. CSV는 세트별 분석에 사용하세요.</p>'+backupButtons()+'</article></section>';
+      '<article class="wt-card"><h3>기록 내보내기 및 복원</h3><p class="w-note">JSON에는 달력, 설정과 진행 중인 세션이 포함됩니다. CSV는 세트별 분석에 사용하세요.</p>'+backupButtons()+'</article></section>';
   }
   function click(e){const row=e.target.closest('[data-record]');if(row){const h=readStore().history.find(x=>x.id===row.dataset.record);if(h)historyDetail(h,draw,ctx);}
     if(e.target.closest('[data-op="start"]'))ctx.navigate('program');}
@@ -199,7 +199,7 @@ export function renderSettings(root,ctx) {
   function submit(e){if(!e.target.matches('[data-profile]'))return;e.preventDefault();
     try{const d=Object.fromEntries(new FormData(e.target)),equipment=String(d.equipment||'');delete d.equipment;
       updatePrefs({profile:d,equipmentAvailable:equipment});notify('프로필을 저장했습니다.');}catch(error){notify(error.message);}}
-  function onClick(e){if(e.target.closest('[data-op="clear"]'))confirmBox('이 기기의 훈련 데이터를 삭제할까요?','진행 중인 운동, 모든 세션, 즐겨찾기, 프로필과 복원 직전 백업을 지웁니다. 필요한 기록은 먼저 JSON으로 보관해 주세요.','모두 삭제',()=>{clearLocal();apply();draw();notify('기기 데이터를 삭제했습니다.');});}
+  function onClick(e){if(e.target.closest('[data-op="clear"]'))confirmBox('이 기기의 훈련 데이터를 삭제할까요?','달력, 개인 그룹, 운동 메모, 모든 세션, 즐겨찾기, 프로필과 복원 직전 백업을 지웁니다. 필요한 기록은 먼저 JSON으로 보관해 주세요.','모두 삭제',()=>{clearLocal();apply();draw();notify('기기 데이터를 삭제했습니다.');});}
   const off=files(root,()=>{apply();draw();});root.addEventListener('change',onChange);root.addEventListener('submit',submit);root.addEventListener('click',onClick);draw();
   return ()=>{if(typeof offlineDispose==='function')offlineDispose();off();root.removeEventListener('change',onChange);root.removeEventListener('submit',submit);root.removeEventListener('click',onClick);};
 }
