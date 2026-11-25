@@ -1,4 +1,5 @@
 import {exerciseById,exercises} from './domain.js';
+import {intensityGuide} from './data/intensity.js';
 import {readStore} from './athlete.js';
 import {mediaById} from './media.js';
 import {libraryCard,studyIds} from './dashboard.js';
@@ -30,14 +31,37 @@ export function renderLibrary(root){
  results();
  return ()=>{};
 }
+const formatRange=([min,max])=>min===max?String(min):min+'–'+max;
+function intensityPanel(id,compact){
+ const guide=intensityGuide(id);
+ if(!guide)return '';
+ const side={bilateral:'',perSide:' · 한쪽당',perDirection:' · 방향마다',alternatingTotal:' · 양쪽 합계'}[guide.sideMode];
+ const heading=guide.unit==='회'?'횟수':guide.kind==='hold'?'유지 시간':'시간';
+ const effort=['power','control','carry','hold','conditional','cardio','warmup','warmupTime'].includes(guide.kind)?'체감 RPE':'목표 RPE';
+ const rows=guide.levels.map(l=>'<tr><th scope="row">'+esc(l.label)+'</th><td>'+formatRange(l.effort)+'</td><td><strong>'+
+   formatRange(l.amount)+guide.unit+'</strong></td><td>'+formatRange(l.sets)+'</td></tr>').join('');
+ const body=(guide.condition?'<p class="intensity-condition">'+esc(guide.condition)+'</p>':'')+
+   '<table class="intensity-table"><caption>'+(guide.levels.length>1?'강도 택 1 · ':'')+'한 세트 기준'+side+'</caption><thead><tr><th scope="col">강도</th><th scope="col">'+effort+
+   '</th><th scope="col">'+heading+'</th><th scope="col">세트 수</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+   '<div class="meta-row"><span>휴식</span><strong>'+esc(guide.rest)+'</strong></div><p>'+esc(guide.cue)+'</p>';
+ if(compact)return '<details class="info-panel intensity-panel" data-intensity-guide><summary>'+guide.title+'</summary>'+body+'</details>';
+ return '<section class="info-panel intensity-panel" data-intensity-guide><h3>'+guide.title+'</h3>'+body+'</section>';
+}
+function sessionPanel(p,exercise){
+ const targetText=p.targetLoad?targetLoadLabel(p.targetLoad):'';
+ return '<section class="info-panel"><h3>세션 처방</h3><div class="prescription-big">'+esc(p.label||exercise.generalPrescription)+'</div>'+
+   '<div class="meta-row"><span>목표 RPE</span><strong>'+esc(p.rpeLabel||'미설정')+'</strong></div>'+
+   (targetText?'<div class="meta-row"><span>목표 중량</span><strong>'+esc(targetText)+'</strong></div>':'')+
+   '<div class="meta-row"><span>휴식</span><strong>'+esc(p.restLabel||exercise.restLabel)+'</strong></div>'+(p.notes?'<p>'+esc(p.notes)+'</p>':'')+'</section>';
+}
 export function renderExercise(root,ctx,id,p){
  const e=exerciseById[id];if(!e){ctx.navigate('library');return;}
  const s=readStore();
  const section=(title,body)=>'<section class="info-panel"><h3>'+title+'</h3>'+body+'</section>';
  const list=(arr,ordered=false)=>{const t=ordered?'ol':'ul';return '<'+t+'>'+arr.filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')+'</'+t+'>';};
- const targetText=p?.targetLoad?targetLoadLabel(p.targetLoad):'';
+ const prescription=(p?sessionPanel(p,e):'')+intensityPanel(id,Boolean(p));
  const muscles=[['주동근',e.primaryMuscles],['보조근',e.secondaryMuscles],['안정화근',e.stabilizers]];
- root.innerHTML='<button class="back-link" data-return>'+icon('back',15)+'이전 화면</button><header class="page-lead detail-lead"><div class="eyebrow"><i></i>EXERCISE GUIDE</div><h1>'+esc(s.prefs.nameLanguage==='en'?e.nameEn:e.nameKo)+'</h1><p>'+esc(s.prefs.nameLanguage==='en'?e.nameKo:e.nameEn)+'</p></header><div class="ex-tools"><span class="tag">'+esc(e.equipment)+'</span><span class="tag">'+esc(e.difficulty)+'</span><button class="soft-btn" data-favorite="'+id+'" aria-pressed="'+s.favorites.includes(id)+'">'+icon('bookmark',15)+'즐겨찾기</button>'+(!p?'<button class="soft-btn" data-use>기본 그룹에 적용</button><button class="soft-btn" data-add-personal>내 그룹에 추가</button>':'')+'</div><div class="detail-grid"><div data-player></div><div class="detail-summary">'+section(p?'세션 처방':'일반 훈련 처방','<div class="prescription-big">'+esc(p?.label||e.generalPrescription)+'</div><div class="meta-row"><span>목표 RPE</span><strong>'+esc(p?(p.rpeLabel||'미설정'):e.rpeLabel)+'</strong></div>'+(targetText?'<div class="meta-row"><span>목표 중량</span><strong>'+esc(targetText)+'</strong></div>':'')+'<div class="meta-row"><span>휴식</span><strong>'+esc(p?.restLabel||e.restLabel)+'</strong></div>'+(p?.notes?'<p>'+esc(p.notes)+'</p>':''))+section('훈련 목적','<strong>'+esc(e.purpose)+'</strong><p>'+esc(e.why)+'</p>')+'</div></div><div class="detail-notes">'+section('수행 방법',list(e.cues,true))+section('관련 근육',muscles.map(([k,v])=>'<div class="meta-row"><span>'+k+'</span><b>'+esc(v.join(', ')||'미확인')+'</b></div>').join('')+'<small>색상과 근육 구분은 정성적 설명이며 개인별 근활성 측정치는 제공하지 않습니다.</small>')+section('흔한 실수와 주의사항',list([...e.commonMistakes,...e.precautions,...[e.stopCriteria].flat()]))+section('부하와 회복','<p>'+esc(e.progression||'목표 반복을 안정적으로 수행하고 회복을 확인한 뒤 한 가지 변수만 조정하세요.')+'</p><p>'+esc(e.breathing||'편안하게 호흡을 이어가세요.')+'</p><small>클라이밍 동작으로의 직접 전이에는 개인차가 있습니다.</small>')+(e.alternativeIds.length?section('대체 운동','<div class="alt-links">'+e.alternativeIds.map(a=>'<a href="#exercise/'+a+'">'+esc(exerciseById[a]?.nameKo||a)+icon('chev',13)+'</a>').join('')+'</div>'):'')+'</div><p class="source-note">'+esc(e.evidenceStatus)+' · 프로젝트 훈련 명세 기반 · 수정 '+esc(e.updatedAt||'2026-11-24')+'</p>';
+ root.innerHTML='<button class="back-link" data-return>'+icon('back',15)+'이전 화면</button><header class="page-lead detail-lead"><div class="eyebrow"><i></i>EXERCISE GUIDE</div><h1>'+esc(s.prefs.nameLanguage==='en'?e.nameEn:e.nameKo)+'</h1><p>'+esc(s.prefs.nameLanguage==='en'?e.nameKo:e.nameEn)+'</p></header><div class="ex-tools"><span class="tag">'+esc(e.equipment)+'</span><span class="tag">'+esc(e.difficulty)+'</span><button class="soft-btn" data-favorite="'+id+'" aria-pressed="'+s.favorites.includes(id)+'">'+icon('bookmark',15)+'즐겨찾기</button>'+(!p?'<button class="soft-btn" data-use>기본 그룹에 적용</button><button class="soft-btn" data-add-personal>내 그룹에 추가</button>':'')+'</div><div class="detail-grid"><div data-player></div><div class="detail-summary">'+prescription+section('훈련 목적','<strong>'+esc(e.purpose)+'</strong><p>'+esc(e.why)+'</p>')+'</div></div><div class="detail-notes">'+section('수행 방법',list(e.cues,true))+section('관련 근육',muscles.map(([k,v])=>'<div class="meta-row"><span>'+k+'</span><b>'+esc(v.join(', ')||'미확인')+'</b></div>').join('')+'<small>색상과 근육 구분은 정성적 설명이며 개인별 근활성 측정치는 제공하지 않습니다.</small>')+section('흔한 실수와 주의사항',list([...e.commonMistakes,...e.precautions,...[e.stopCriteria].flat()]))+section('부하와 회복','<p>'+esc(e.progression||'목표 반복을 안정적으로 수행하고 회복을 확인한 뒤 한 가지 변수만 조정하세요.')+'</p><p>'+esc(e.breathing||'편안하게 호흡을 이어가세요.')+'</p><small>클라이밍 동작으로의 직접 전이에는 개인차가 있습니다.</small>')+(e.alternativeIds.length?section('대체 운동','<div class="alt-links">'+e.alternativeIds.map(a=>'<a href="#exercise/'+a+'">'+esc(exerciseById[a]?.nameKo||a)+icon('chev',13)+'</a>').join('')+'</div>'):'')+'</div><p class="source-note">'+esc(e.evidenceStatus)+' · 프로젝트 훈련 명세 기반 · 수정 '+esc(e.updatedAt||'2026-11-24')+'</p>';
  const add=root.querySelector('[data-add-personal]');
  if(add)add.onclick=()=>{
   const groups=readStore().customGroups||[];

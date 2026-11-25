@@ -142,6 +142,19 @@ function describe(p,block) {
   else if (p.restMinSec>=120 && p.restMinSec%60===0 && p.restMaxSec%60===0) p.restLabel=rangeText(p.restMinSec/60,p.restMaxSec/60)+'분';
   else p.restLabel=rangeText(p.restMinSec,p.restMaxSec)+'초'+(p.openRest?' 이상':'');
 }
+// Library guidance uses the original slot doses, before personal or session adjustments.
+export function templateDosesFor(exerciseId) {
+  const doses=[];
+  for (const blocks of Object.values(template)) for (const block of blocks) {
+    const original=block.options.flatMap(o=>o.prescriptions).find(p=>p.exerciseId===exerciseId);
+    if(original){
+      const p={...original};
+      describe(p,block);
+      doses.push({blockId:block.id,...p});
+    }
+  }
+  return doses;
+}
 const hasReadiness=(readiness,pattern)=>readiness.some(item=>pattern.test(item));
 export function recommend(history=[],readiness=[]) {
   const flags=Array.isArray(readiness)?readiness:[];

@@ -45,6 +45,9 @@ for(const engine of [chromium,webkit]){
  await page.reload();await page.getByRole('heading',{name:'오프라인 달력 메모'}).waitFor();
  await page.goto(base+'#library');await page.locator('.library-results .exercise-card').first().waitFor();
  assert.equal(await page.locator('.library-results .exercise-card').count(),49);
+ await page.goto(base+'#exercise/pull');
+ await page.getByRole('heading',{name:'운동 강도별 추천 횟수'}).waitFor();
+ assert.equal(await page.locator('.intensity-table tbody tr').count(),3);
  await page.goto(base+'#exercise/'+clip.exerciseId);await page.locator('video').waitFor();
  const range=await page.evaluate(async src=>{const r=await fetch(src,{headers:{Range:'bytes=0-99'}});return [r.status,r.headers.get('content-range'),(await r.arrayBuffer()).byteLength];},clip.src);
  assert.equal(range[0],206);assert.equal(range[2],100);

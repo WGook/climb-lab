@@ -33,10 +33,13 @@ async function render(){
  const arg=parts.join('/');
  if(!labels[route])route='home';
  const s=readStore();applyPrefs(s.prefs);
- if(route==='exercise'&&lastRoute!=='exercise'){
-  if(!detailRx||detailRx.exerciseId!==arg){detailRx=null;detailBack=lastKey||'library';}
-  markViewed(arg);
- }else if(route!=='exercise')detailRx=null;
+ if(route==='exercise'){
+  if(detailRx?.exerciseId!==arg){
+   detailRx=null;
+   if(lastRoute!=='exercise')detailBack=lastKey||'library';
+  }
+  if(lastRoute!=='exercise')markViewed(arg);
+ }else detailRx=null;
  lastRoute=route;
  const key=route+(arg?'/'+arg:'');
  if(key!==lastKey)document.querySelector('#dialog[open]')?.close();

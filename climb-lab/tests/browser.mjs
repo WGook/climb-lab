@@ -175,10 +175,33 @@ async function checkLibrary(page) {
   await page.locator('.detail-lead h1').waitFor();
   assert.ok((await store(page)).favorites.includes('tgu'));
 }
+async function checkIntensityGuide(page) {
+  await route(page,'exercise/pull');
+  const table=page.locator('.intensity-table');
+  await table.waitFor();
+  assert.deepEqual(await table.locator('tbody th').allTextContents(),['낮은 강도','중간 강도','높은 강도']);
+  assert.match(await table.locator('tbody tr').last().innerText(),/3–5회/);
+  await route(page,'program/C');
+  await page.locator('.rx-row').filter({hasText:'사이클'}).last().click();
+  assert.match(await page.locator('.prescription-big').innerText(),/15분/);
+  const comparison=page.locator('details[data-intensity-guide]');
+  assert.equal(await comparison.evaluate(el=>el.open),false);
+  await comparison.locator('summary').click();
+  assert.deepEqual(await table.locator('td strong').allTextContents(),['4–5분','15분']);
+  assert.match(await page.locator('.prescription-big').innerText(),/15분/);
+  await layout(page);
+  await route(page,'exercise/bandrotation');
+  await table.waitFor();
+  assert.match(await table.locator('caption').innerText(),/한쪽당/);
+  await route(page,'exercise/bike');
+  await page.locator('section[data-intensity-guide] tbody tr').first().waitFor();
+  assert.equal(await page.locator('.prescription-big').count(),0);
+}
 async function allMedia(page) {
   const pending=[];
   for(const media of Object.values(mediaById)){
     await route(page,'exercise/'+media.exerciseId);
+    await page.locator('section[data-intensity-guide] tbody tr').first().waitFor();
     const video=page.locator('.player video');
     if(!media.src){
       await page.locator('.player.pending').waitFor();
@@ -323,6 +346,7 @@ try {
       page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
       await exerciseFlow(page);
       await referenceNotes(page);
+      await checkIntensityGuide(page);
       await allMedia(page);
       assert.deepEqual(errors,[]);
       console.log(name+' '+browser.version()+' · A/B/C sessions, persisted rest timer and drafts, gated choices, active swaps, side logs, search, 46 video seeks, exercise notes/reference links and 5 viewports passed.');

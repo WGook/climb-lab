@@ -33,3 +33,17 @@
 .journal-form p[data-journal-error]:empty{display:none}.journal-form [role=alert]{color:#9e382a}.journal-form .journal-help{font-size:12px}
 
 .exercise-preview.motion-thumb{background:#e3e7f0}.exercise-preview.motion-thumb img{object-fit:contain}
+
+.intensity-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.intensity-table caption{text-align:left;color:var(--muted);padding-bottom:8px;font-size:12px}
+.intensity-table th,.intensity-table td{padding:9px 4px;text-align:right}
+.intensity-table th:first-child{text-align:left;padding-left:0}
+.intensity-table th:last-child,.intensity-table td:last-child{padding-right:0}
+.intensity-table thead{border-bottom:1px solid var(--line);color:var(--muted);font-size:11px}
+.intensity-table tbody tr+tr{border-top:1px solid var(--line)}
+.intensity-table tbody th{font-weight:600}
+.intensity-table td strong{color:var(--ink)}
+.intensity-panel summary{display:list-item;align-content:center;cursor:pointer;min-height:44px;font-weight:650}
+details.intensity-panel{padding-block:5px}
+details.intensity-panel[open]{padding-bottom:16px}
+.intensity-panel .intensity-condition{border-left:3px solid var(--orange);padding-left:9px;margin-bottom:12px;color:var(--ink)}
