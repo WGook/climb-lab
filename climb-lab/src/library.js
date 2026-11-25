@@ -1,4 +1,5 @@
-import {exerciseById,exercises} from './domain.js';
+import {exerciseById,exercises,variants} from './domain.js';
+import {libraryAxes,categoryLabels,libraryMatches,librarySections} from './data/library-categories.js';
 import {intensityGuide} from './data/intensity.js';
 import {readStore} from './athlete.js';
 import {mediaById} from './media.js';
@@ -7,30 +8,115 @@ import {targetLoadLabel} from './load-targets.js';
 import {compatibleSlots,planSettings,persistPlan} from './planning.js';
 import {esc,icon,modal} from './ui.js';
 
-const state={query:'',group:'전체',equipment:'',purpose:'',pattern:'',muscle:'',flag:'',media:'',sort:'추천순',favorites:false};
-function unique(key){return [...new Set(exercises.flatMap(e=>e[key]||[]))].sort((a,b)=>a.localeCompare(b,'ko'));}
+const defaults={axis:'region',query:'',tool:'',region:'',activity:'',purpose:'',pattern:'',muscle:'',flag:'',media:'',sort:'추천순',favorites:false,includeVariants:false};
+const state={...defaults};
+const musclesOf=e=>[...e.primaryMuscles,...e.secondaryMuscles,...e.stabilizers];
 const flags={'무릎 접촉':e=>e.kneeContact,'충격 부하':e=>e.impactLevel==='충격 있음','악력 부하':e=>['high','높음'].includes(e.gripDemand),'오버헤드':e=>e.overheadLoad,'기술 숙련':e=>e.techniqueRequired,'조건부':e=>e.conditional,'기본':e=>!e.conditional};
-function filtered(){
- const s=readStore(),q=state.query.toLocaleLowerCase().replace(/\s/g,'');
- const items=exercises.filter(e=>(!q||[e.id,e.nameKo,e.nameEn,...e.aliases].join(' ').toLowerCase().replace(/\s/g,'').includes(q))&&(state.group==='전체'||e.groups.includes(state.group))&&(!state.favorites||s.favorites.includes(e.id))&&(!state.equipment||e.equipment===state.equipment)&&(!state.muscle||[...e.primaryMuscles,...e.secondaryMuscles,...e.stabilizers].includes(state.muscle))&&(!state.pattern||e.movementPattern===state.pattern)&&(!state.purpose||e.purpose===state.purpose)&&(!state.flag||flags[state.flag](e))&&(!state.media||state.media===(mediaById[e.id]?.src?'영상 있음':'제작 예정')));
- const featured=[...studyIds,'wind'];const rank=(a,ids)=>ids.includes(a.id)?ids.indexOf(a.id):100;
- const comparators={'추천순':(a,b)=>rank(a,featured)-rank(b,featured),'가나다순':(a,b)=>a.nameKo.localeCompare(b.nameKo,'ko'),'영문순':(a,b)=>a.nameEn.localeCompare(b.nameEn),'최근 조회':(a,b)=>rank(a,s.recent)-rank(b,s.recent),'즐겨찾기순':(a,b)=>rank(a,s.favorites)-rank(b,s.favorites)};
- return items.sort(comparators[state.sort]);
+const orderings=['추천순','가나다순','영문순','최근 조회','즐겨찾기순'];
+const detailFilters=['purpose','pattern','muscle','flag','media'];
+const options=(values,selected)=>values.map(([value,label])=>'<option value="'+esc(value)+'"'+(selected===value?' selected':'')+'>'+esc(label)+'</option>').join('');
+const unique=values=>[...new Set(values)].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ko'));
+
+function filtered(catalog,store){
+ const result=catalog.filter(e=>libraryMatches(e,state,state.query) &&
+   (!state.favorites||store.favorites.includes(e.id)) &&
+   (!state.muscle||musclesOf(e).includes(state.muscle)) && (!state.pattern||state.pattern===e.movementPattern) &&
+   (!state.purpose||state.purpose===e.purpose) && (!state.flag||flags[state.flag](e)) &&
+   (!state.media||state.media===(mediaById[e.id]?.src?'영상 있음':'제작 예정')));
+ const featured=[...studyIds,'wind'];
+ const rank=(a,ids)=>ids.includes(a.id)?ids.indexOf(a.id):ids.length;
+ const comparators={'추천순':(a,b)=>rank(a,featured)-rank(b,featured),'가나다순':(a,b)=>a.nameKo.localeCompare(b.nameKo,'ko'),'영문순':(a,b)=>a.nameEn.localeCompare(b.nameEn),'최근 조회':(a,b)=>rank(a,store.recent)-rank(b,store.recent),'즐겨찾기순':(a,b)=>rank(a,store.favorites)-rank(b,store.favorites)};
+ return result.sort(comparators[state.sort]);
+}
+function openLibraryFilters(refresh){
+ const catalog=[...exercises,...variants];
+ const fields=[
+   ['pattern','움직임 패턴',unique(catalog.map(e=>e.movementPattern))],
+   ['purpose','훈련 목적',unique(catalog.map(e=>e.purpose))],
+   ['muscle','관련 근육',unique(catalog.flatMap(musclesOf))],
+   ['flag','운동 조건',Object.keys(flags)],['media','동작 영상',['영상 있음','제작 예정']]
+ ];
+ modal('상세 필터','<div class="filter-fields">'+fields.map(([k,label,opts])=>'<label class="field-label">'+label+'<select data-criteria="'+k+'">'+
+   options([['','전체'],...opts.map(v=>[v,v])],state[k])+'</select></label>').join('')+
+   '<label class="include-variants"><input type="checkbox" data-variants '+(state.includeVariants?'checked':'')+'>대체 운동 '+variants.length+'개 포함</label></div>'+
+   '<button class="primary-btn wide" data-apply>필터 적용</button>',d=>{
+    d.querySelector('[data-apply]').onclick=()=>{
+     d.querySelectorAll('[data-criteria]').forEach(el=>state[el.dataset.criteria]=el.value);
+     state.includeVariants=d.querySelector('[data-variants]').checked;
+     d.close();refresh();
+    };
+ });
 }
 export function renderLibrary(root){
- const filterCount=['equipment','purpose','pattern','muscle','flag','media'].filter(k=>state[k]).length;
- root.innerHTML='<header class="page-lead"><div class="eyebrow"><i></i>EXERCISE LIBRARY</div><h1>운동 라이브러리</h1><p>49개 운동의 수행 방법, 훈련 목적과 대체 동작을 확인하세요.</p></header><div class="library-toolbar"><label class="search-field">'+icon('search')+'<input type="search" id="ex-search" value="'+esc(state.query)+'" placeholder="운동명, 영문명 또는 별칭 검색" aria-label="운동 검색"></label><button class="soft-btn" data-filters>'+icon('tune')+'필터'+(filterCount?' '+filterCount:'')+'</button></div><div class="library-filters"><div class="pill-row">'+['전체','A','B','C','보완'].map(k=>'<button class="pill '+(state.group===k?'active':'')+'" data-group="'+k+'">'+(k.length===1?'그룹 ':'')+k+'</button>').join('')+'<button class="pill '+(state.favorites?'active':'')+'" data-only-favorites>'+icon('bookmark',14)+'즐겨찾기</button></div><select id="ex-sort" aria-label="운동 정렬">'+['추천순','가나다순','영문순','최근 조회','즐겨찾기순'].map(x=>'<option '+(x===state.sort?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="result-count" role="status"></div><div class="exercise-grid library-results"></div>';
- function results(){const s=readStore(),items=filtered();root.querySelector('.result-count').textContent=items.length+'개 운동';root.querySelector('.library-results').innerHTML=items.length?items.map(e=>libraryCard(e,s.favorites,mediaById[e.id]?.poster,s.prefs.nameLanguage==='en',s.exerciseNotes[e.id])).join(''):'<div class="empty-panel">'+icon('search',28)+'<h3>검색 결과가 없습니다</h3><p>검색어나 적용한 필터를 변경해 보세요.</p><button class="soft-btn" data-reset>필터 초기화</button></div>';const reset=root.querySelector('[data-reset]');if(reset)reset.onclick=()=>{Object.assign(state,{query:'',group:'전체',equipment:'',purpose:'',pattern:'',muscle:'',flag:'',media:'',favorites:false});renderLibrary(root);};}
- root.querySelector('#ex-search').oninput=e=>{state.query=e.target.value;results();};root.querySelector('#ex-sort').onchange=e=>{state.sort=e.target.value;results();};
- root.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{state.group=b.dataset.group;renderLibrary(root);});
- root.querySelector('[data-only-favorites]').onclick=()=>{state.favorites=!state.favorites;renderLibrary(root);};
- root.querySelector('[data-filters]').onclick=()=>{
-  const fields=[['equipment','장비',unique('equipment')],['pattern','움직임 패턴',unique('movementPattern')],['purpose','훈련 목적',unique('purpose')],['muscle','관련 근육',[...new Set([...unique('primaryMuscles'),...unique('secondaryMuscles'),...unique('stabilizers')])].sort()],['flag','운동 조건',Object.keys(flags)],['media','동작 영상',['영상 있음','제작 예정']]];
-  modal('라이브러리 필터','<div class="filter-fields">'+fields.map(([k,label,opts])=>'<label class="field-label">'+label+'<select data-criteria="'+k+'"><option value="">전체</option>'+opts.map(v=>'<option '+(v===state[k]?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>').join('')+'</div><button class="primary-btn wide" data-apply>필터 적용</button>',d=>{d.querySelector('[data-apply]').onclick=()=>{d.querySelectorAll('[data-criteria]').forEach(el=>state[el.dataset.criteria]=el.value);d.close();renderLibrary(root);};});
+ root.innerHTML='<header class="page-lead"><div class="eyebrow"><i></i>EXERCISE LIBRARY</div><h1>운동 라이브러리</h1><p>운동 부위와 도구, 운동 유형을 골라 동작을 찾아보세요.</p></header>'+
+   '<div class="library-toolbar"><label class="search-field">'+icon('search')+'<input type="search" id="ex-search" value="'+esc(state.query)+'" placeholder="운동명, 부위, 도구 검색" aria-label="운동 검색"></label>'+
+   '<button class="soft-btn" data-filters>'+icon('tune')+'<span>상세 필터</span></button></div>'+
+   '<section class="library-browser" aria-label="운동 분류"><div class="lib-axes" role="group" aria-label="목록 분류 기준">'+
+   Object.entries(libraryAxes).map(([axis,label])=>'<button type="button" data-axis="'+axis+'">'+label+'별</button>').join('')+'</div>'+
+   '<div data-category-picker></div><div data-chosen-filters></div></section>'+
+   '<div class="lib-result-tools"><div class="result-count" role="status"></div><button class="pill" data-only-favorites>'+icon('bookmark',14)+'즐겨찾기</button>'+
+   '<select id="ex-sort" aria-label="분류 안 운동 정렬">'+options(orderings.map(v=>[v,v]),state.sort)+'</select></div><div class="library-results"></div>';
+ function results(){
+  const store=readStore(),catalog=state.includeVariants?[...exercises,...variants]:exercises;
+  const items=filtered(catalog,store),axis=state.axis;
+  root.querySelector('.result-count').textContent=items.length+'개 운동';
+  const list=root.querySelector('.library-results');
+  if(!items.length){
+   const emptyStatic=state.activity==='static'&&!catalog.some(e=>libraryMatches(e,{activity:'static'}));
+   list.innerHTML='<div class="empty-panel">'+icon(emptyStatic?'book':'search',28)+'<h3>'+(emptyStatic?'등록된 정적 스트레칭이 없습니다':'조건에 맞는 운동이 없습니다')+'</h3>'+
+     (emptyStatic?'':'<p>검색어나 선택한 조건을 변경해 보세요.</p>')+'<button class="soft-btn" data-reset>전체 운동 보기</button></div>';
+   return;
+  }
+  list.innerHTML=librarySections(items,axis,state[axis]).map(([key,entries])=>'<section class="lib-section"><h2>'+esc(categoryLabels[axis][key])+
+    ' <small>'+entries.length+'</small></h2><div class="exercise-grid">'+entries.map(e=>libraryCard(e,store.favorites,mediaById[e.id]?.poster,store.prefs.nameLanguage==='en',store.exerciseNotes[e.id])).join('')+'</div></section>').join('');
+ }
+ function refresh(){
+  const axis=state.axis;
+  for(const b of root.querySelectorAll('[data-axis]'))b.setAttribute('aria-pressed',String(b.dataset.axis===axis));
+  const entries=[['','전체'],...Object.entries(categoryLabels[axis])],picker=root.querySelector('[data-category-picker]');
+  if(axis==='tool'){
+   picker.innerHTML='<label class="lib-tool-select">도구 선택<select data-tool>'+options(entries,state.tool)+'</select></label>';
+  }else{
+   picker.innerHTML='<div class="lib-choices" role="group" aria-label="'+libraryAxes[axis]+' 선택">'+entries.map(([key,label])=>
+     '<button type="button" class="pill" data-category="'+key+'" aria-pressed="'+(state[axis]===key)+'">'+esc(label)+'</button>').join('')+'</div>';
+  }
+  const chosen=[...Object.keys(libraryAxes).filter(k=>k!==axis),...detailFilters,'includeVariants'].filter(k=>state[k]);
+  root.querySelector('[data-chosen-filters]').innerHTML=chosen.map(k=>{
+   const label=k==='includeVariants'?'대체 운동 포함':categoryLabels[k]?.[state[k]]||state[k];
+   return '<button type="button" class="lib-clear" data-remove-filter="'+k+'" aria-label="'+esc(label)+' 조건 해제">'+esc(label)+icon('close',13)+'</button>';
+  }).join('');
+  const count=detailFilters.filter(k=>state[k]).length+Number(state.includeVariants);
+  root.querySelector('[data-filters] span').textContent='상세 필터'+(count?' ('+count+')':'');
+  const favorite=root.querySelector('[data-only-favorites]');
+  favorite.classList.toggle('active',state.favorites);favorite.setAttribute('aria-pressed',String(state.favorites));
+  results();
+ }
+ function click(event){
+  const b=event.target.closest('button');
+  if(!b)return;
+  if(b.hasAttribute('data-axis')){state.axis=b.dataset.axis;refresh();}
+  else if(b.hasAttribute('data-category')){
+   state[state.axis]=b.dataset.category;refresh();
+   root.querySelector('[data-category][aria-pressed="true"]').focus({preventScroll:true});
+  }else if(b.hasAttribute('data-remove-filter')){
+   const key=b.dataset.removeFilter;state[key]=defaults[key];refresh();
+   root.querySelector('[data-axis][aria-pressed="true"]').focus({preventScroll:true});
+  }else if(b.hasAttribute('data-filters'))openLibraryFilters(refresh);
+  else if(b.hasAttribute('data-only-favorites')){state.favorites=!state.favorites;refresh();}
+  else if(b.hasAttribute('data-reset')){
+   Object.assign(state,defaults,{axis:state.axis,sort:state.sort});
+   root.querySelector('#ex-search').value='';refresh();root.querySelector('#ex-search').focus({preventScroll:true});
+  }
+ }
+ root.querySelector('#ex-search').oninput=e=>{state.query=e.target.value;results();};
+ root.querySelector('#ex-sort').onchange=e=>{state.sort=e.target.value;results();};
+ root.querySelector('[data-category-picker]').onchange=e=>{
+  if(e.target.matches('[data-tool]')){state.tool=e.target.value;results();}
  };
- results();
- return ()=>{};
+ root.addEventListener('click',click);refresh();
+ return ()=>root.removeEventListener('click',click);
 }
+
 const formatRange=([min,max])=>min===max?String(min):min+'–'+max;
 function intensityPanel(id,compact){
  const guide=intensityGuide(id);

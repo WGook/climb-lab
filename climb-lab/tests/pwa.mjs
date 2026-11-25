@@ -45,6 +45,8 @@ for(const engine of [chromium,webkit]){
  await page.reload();await page.getByRole('heading',{name:'오프라인 달력 메모'}).waitFor();
  await page.goto(base+'#library');await page.locator('.library-results .exercise-card').first().waitFor();
  assert.equal(await page.locator('.library-results .exercise-card').count(),49);
+ await page.locator('[data-axis="activity"]').click();await page.locator('[data-category="dynamic"]').click();
+ assert.equal(await page.locator('.library-results [data-favorite]').getAttribute('data-favorite'),'warm');
  await page.goto(base+'#exercise/pull');
  await page.getByRole('heading',{name:'운동 강도별 추천 횟수'}).waitFor();
  assert.equal(await page.locator('.intensity-table tbody tr').count(),3);
