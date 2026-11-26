@@ -130,12 +130,25 @@ const variantNotes = {
   bandrotation:'밴드 고정점을 확인하고 가벼운 저항으로 시작하세요.',
   cablerotation:'투척 공간이 없을 때 회전 제어에 사용합니다. 공을 방출하는 자극과는 차이가 있습니다.'
 };
+const variantMuscles = {
+  bodypull: [['광배근','대원근'],['이두근','상완근','하부 승모근'],[]],
+  assistpull: [['광배근','대원근'],['이두근','상완근','하부 승모근'],[]],
+  latpulldown: [['광배근','대원근'],['이두근','상완근'],[]],
+  assistdip: [['대흉근','삼두근'],['전면 삼각근'],[]],
+  landpress: [['전면 삼각근','대흉근 상부'],['전거근','삼두근'],['코어']],
+  hipthrust: [['대둔근'],['햄스트링','대내전근'],[]],
+  pullthrough: [['대둔근','햄스트링'],['척추기립근'],[]],
+  bodysaw: [['복직근','복사근'],['전거근','광배근'],[]],
+  bandrotation: [['극하근','소원근'],['후면 삼각근'],[]],
+  cablerotation: [['복사근'],['둔근','삼각근'],[]]
+};
 export const variants = variantRows.map(([id,base,nameKo,nameEn,equipment,cue,generalPrescription,rpeLabel])=>{
   const original=exercises.find(item=>item.id===base);
   const phases=variantDetails[id];
   const guide=variantGuides[id] || [phases[0]+' 자세를 준비합니다.',cue,'시작 위치로 천천히 되돌립니다.'];
+  const [primaryMuscles,secondaryMuscles,stabilizers]=variantMuscles[id];
   return {...original,id,slug:id,nameKo,nameEn,equipment,aliases:[nameKo,nameEn],phases,cues:guide,generalPrescription,
-    rpeLabel,catalog:'replacement',groups:['보완'],tags:['대체 운동',equipment,original.purpose],alternativeIds:[base],
+    rpeLabel,primaryMuscles,secondaryMuscles,stabilizers,catalog:'replacement',groups:['보완'],tags:['대체 운동',equipment,original.purpose],alternativeIds:[base],
     why:cue,precautions:[variantNotes[id]],conditional:false,impactLevel:'점프 없음',
     commonMistakes:[id==='hipthrust'?'골반을 올리며 허리를 과하게 젖힘':id==='bodysaw'?'몸통 이동 중 허리가 처짐':variantNotes[id]],
     kneeContact:id==='assistpull'||id==='assistdip',overheadLoad:false,

@@ -70,6 +70,10 @@ for(const engine of [chromium,webkit]){
  await page.locator('[data-level="moderate"]').click();
  await page.locator('dialog [name="weight"]').fill('0');await page.getByRole('button',{name:'내 설정 저장'}).click();
  await page.reload();await page.locator('.intensity-table').getByText('0 kg').waitFor();
+ await page.locator('[data-edit-muscles]').click();
+ await page.locator('dialog input[data-mm-role="primary"][value="forearms"]').check();
+ await page.getByRole('button',{name:'내 설정 저장'}).click();
+ await page.reload();await page.locator('[data-muscle-panel] [data-muscle="forearms"].mm-primary').first().waitFor();
  await page.goto(base+'#exercise/'+clip.exerciseId);await page.locator('video').waitFor();
  const range=await page.evaluate(async src=>{const r=await fetch(src,{headers:{Range:'bytes=0-99'}});return [r.status,r.headers.get('content-range'),(await r.arrayBuffer()).byteLength];},clip.src);
  assert.equal(range[0],206);assert.equal(range[2],100);

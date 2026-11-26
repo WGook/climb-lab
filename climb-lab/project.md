@@ -100,3 +100,26 @@ GitHub 저장소 + GitHub Pages(`main` 브랜치 자동 배포)로 CLIMB / LAB�
   - `결론:` Netlify 무료 플랜은 월 300 크레딧(프로덕션 배포 15크레딧/회, 대역폭 20크레딧/GB) 하드 캡 구조이며, GitHub Pages(Public 저장소 무료) 또는 Cloudflare Pages(Private 저장소 무료, 대역폭 무제한) 모두 대안으로 적합함.
   - `막힌 것:` 로컬 환경에 `origin` 원격과 `gh` CLI 인증이 없어 에이전트가 직접 GitHub 저장소를 생성하거나 푸시할 수 없음.
 - **넘김:** `main`과 `codex/tgu-and-intensity-editor`가 최신 커밋을 가리키고 작업트리가 깨끗한 상태. 사용자가 GitHub에 빈 Public 저장소를 만들고 Pages Source를 **GitHub Actions**로 설정한 뒤 `git remote add origin <URL> && git push -u origin main`을 실행하면 자동 빌드·배포된다. 실제 `github.io` URL 접속 확인 전까지 공개 배포 완료 보고 금지.
+
+## 20261126.1450-Neon
+### 현재 목표
+사용자 제공 신체 부위별 타깃 근육표(ACE·NSCA 기준)에 맞춰 앱 내 59개(기본 49 + 대체 10) 운동의 주동근·보조근·심폐 타깃을 전수 교정하고, 운동 상세에 전면/후면 해부학 근육도 SVG(메인=붉은색, 보조=푸른색, 유산소·심폐=가슴 반투명 심장)와 커스텀 타깃 수정 기능(`수정` 버튼 → 체크박스/그림 클릭 → 실시간 반영 및 로컬/JSON 백업 저장)을 구현·검증한다. 완료 기준은 린트·타입·단위 45/45·빌드 99코어·4개 Playwright 스위트(Chromium+WebKit) 전원 통과와 시각 육안 검수이며, 기존 46종 사전 렌더 3D MP4 영상의 재렌더링과 원격 `git push`는 제외한다.
+
+- **명령:** 제공된 타깃 근육표를 바탕으로 잘못 표시된 운동 타깃 교정, 메인=붉은색·보조=푸른색·유산소/심폐=가슴 반투명 심장 시각화, 수정 버튼 기반 커스텀 타깃 체크 및 이미지 실시간 반영 구현.
+- **작업:** 59종 근육 데이터 전수 대조 및 교정(`technique.js`, `catalog.js` 대체 10종 독립 근육 정의) → 24개 해부학 부위 및 기본 매핑·검증기(`src/data/muscles.js`) 작성 → 전면/후면 SVG 근육도(가슴 반투명 심장 오버레이 포함) 및 수정 모달(`src/muscle-map.js`) 구현 → `athlete.js`에 가산적 `muscleOverrides` 저장·병합·검증 추가 → `library.js`·`styles.css` 연동 → 단위·E2E·PWA 오프라인 테스트 추가 → `bike`/`pull`/수정 모달 390px 스크린샷 육안 검수 → `README.md`·`docs/data.md`·`docs/QA.md` 갱신 → 전체 검증 실행 및 로컬 커밋.
+- **변경:** `climb-lab/src/data/technique.js`; `climb-lab/src/data/catalog.js`; `climb-lab/src/data/muscles.js` (신규); `climb-lab/src/muscle-map.js` (신규); `climb-lab/src/athlete.js`; `climb-lab/src/library.js`; `climb-lab/src/styles.css`; `climb-lab/tests/muscles.test.mjs` (신규); `climb-lab/tests/browser.mjs`; `climb-lab/tests/pwa.mjs`; `climb-lab/README.md`; `climb-lab/docs/data.md`; `climb-lab/docs/QA.md`; `climb-lab/project.md`.
+- **의도:** 대체 운동(`hipthrust`, `landpress`, `pullthrough`, `latpulldown`, `bodysaw`, `cablerotation`)이 원본 운동의 근육을 그대로 상속하던 오류와 `pull`·`bench`·`tgu`·`clean`·`back`·`bike` 등의 주동근/보조근 불일치를 일괄 교정함. 사전 렌더 MP4는 브라우저에서 동적으로 색을 바꿀 수 없으므로 운동 상세에 경량 전면/후면 SVG 근육도를 도입해 체크박스/그림 클릭 즉시 붉은색·푸른색·반투명 심장이 반영되도록 설계함. 기존 `climblab-athlete-v2` 백업과 호환되는 가산적 `muscleOverrides` 필드를 사용함.
+- **결과:** 됨(로컬 구현·육안 검수·전체 자동화 검증 통과, `origin/main` 푸시 전).
+  - `npm run lint`: exit 0
+  - `npm run typecheck`: exit 0
+  - `npm test`: 45/45 통과 (신규 `tests/muscles.test.mjs` 2건 포함)
+  - `npm run build`: exit 0 (`Built dist with 99 offline core files.`)
+  - `npm run test:pwa` (`127.0.0.1:4194` + WebKit `4198`): Chromium 141.0.7390.37, WebKit 26.0 모두 통과 (99코어 캐시, 오프라인 타깃 근육 커스텀 저장·복원, TGU v2 캐시 마이그레이션, Range 206)
+  - `npm run test:custom`: Chromium 141.0.7390.37, WebKit 26.0 모두 통과
+  - `npm run test:calendar`: Chromium 141.0.7390.37, WebKit 26.0 모두 통과
+  - `npm run test:e2e`: Chromium 141.0.7390.37, WebKit 26.0 모두 통과 (`bike` 반투명 심장·대퇴사두근, `pull` 광배근 빨강·이두근 파랑, 수정 모달 체크·실시간 심장 미리보기·새로고침 유지·기본값 복원, 5개 뷰포트 가로 넘침 없음)
+  - 시각 검수: 390×844 @2x Chromium 스크린샷 3장(`muscle-bike.png`, `muscle-pull.png`, `muscle-modal.png`) 육안 확인 완료.
+- **대화:**
+  - `사용자:` 직전 턴에서 `https://wgook.github.io/climb-lab/` GitHub Pages 공개 배포 완료 확인 후, 12개 부위 타깃 근육표를 제시하며 59종 교정·색상 구분(메인 빨강/보조 파랑/심폐 반투명 심장)·커스텀 수정 UI 요청.
+  - `결론:` 기존 공개 배포 주소는 `https://wgook.github.io/climb-lab/` (`git@github.com:WGook/climb-lab.git` `main` 자동 배포)이며, 이번 변경은 로컬 `main` 커밋 완료 후 `git push`하면 자동 반영된다. 46종 사전 렌더 3D MP4 영상은 기존 `baked-qualitative` 단색 붉은 오버레이를 유지하며, 동적 빨강/파랑/반투명 심장 및 커스텀 반영은 운동 상세의 SVG 근육도가 담당한다.
+- **넘김:** 로컬 `main`에 이번 변경이 커밋되었고 `origin/main`보다 1커밋 앞서 있음. 사용자가 `git push`를 실행하면 GitHub Actions가 `https://wgook.github.io/climb-lab/`에 자동 재배포한다. 3D MP4 영상 자체의 붉은/푸른 오버레이 재렌더링이 필요하면 별도 턴으로 진행.

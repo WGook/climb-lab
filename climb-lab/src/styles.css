@@ -79,3 +79,65 @@ details.intensity-panel[open]{padding-bottom:16px}
 .lib-section h2 small{font:550 12px var(--body);color:var(--muted)}
 .include-variants{display:flex;align-items:center;gap:8px;min-height:44px}
 @media(max-width:730px){.library-browser{padding:10px}.lib-axes{display:flex}.lib-axes button{flex:1;padding:4px;font-size:12px}.lib-choices{gap:4px;margin-top:6px}.lib-section h2{font-size:17px}.lib-result-tools{margin:12px 0}.library-toolbar{gap:6px}}
+
+.muscle-panel{--mm-primary:#d93829;--mm-primary-stroke:#9a1d12;--mm-secondary:#2a6fdb;--mm-secondary-stroke:#194b9c;--mm-body:#e5eaef;--mm-body-stroke:#bec8d1;--mm-idle:#d6dfe7;--mm-idle-stroke:#b6c2cd;--mm-stage-bg:linear-gradient(155deg,#ebf2f6,#ececf6)}
+:root[data-theme=dark] .muscle-panel,:root[data-theme=dark] .mm-editor{--mm-primary:#f05749;--mm-primary-stroke:#ff9f96;--mm-secondary:#5b9dff;--mm-secondary-stroke:#a9cbff;--mm-body:#2d363c;--mm-body-stroke:#4a5760;--mm-idle:#38444c;--mm-idle-stroke:#52616c;--mm-stage-bg:linear-gradient(155deg,#20282d,#252834)}
+.mm-editor{--mm-primary:#d93829;--mm-primary-stroke:#9a1d12;--mm-secondary:#2a6fdb;--mm-secondary-stroke:#194b9c;--mm-body:#e5eaef;--mm-body-stroke:#bec8d1;--mm-idle:#d6dfe7;--mm-idle-stroke:#b6c2cd;--mm-stage-bg:linear-gradient(155deg,#ebf2f6,#ececf6);display:grid;gap:11px}
+.mm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.mm-head h3{margin:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mm-custom-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--soft);color:var(--ink);border:1px solid var(--line);display:inline-block!important;margin:0!important}
+.mm-edit-btn{min-height:38px;padding:0 11px}
+.mm-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;font-size:11px;color:var(--muted);margin-bottom:10px}
+.mm-legend>span{display:inline-flex;align-items:center;gap:5px}
+.mm-dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0}
+.mm-dot-primary{background:var(--mm-primary)}
+.mm-dot-secondary{background:var(--mm-secondary)}
+.mm-dot-heart{background:color-mix(in srgb,var(--mm-primary) 68%,transparent);border:1.5px solid var(--mm-primary);border-radius:50%}
+.mm-dot-heart-secondary{background:color-mix(in srgb,var(--mm-secondary) 64%,transparent);border-color:var(--mm-secondary)}
+.mm-stage,.mm-preview{border-radius:11px;background:var(--mm-stage-bg);border:1px solid var(--line);padding:10px 6px 6px;display:flex;justify-content:center}
+.muscle-svg{display:block;width:100%;max-width:390px;height:auto}
+.mm-preview .muscle-svg{max-height:205px}
+.mm-body{fill:var(--mm-body);stroke:var(--mm-body-stroke);stroke-width:1.15;stroke-linejoin:round}
+.mm-region path{fill:var(--mm-idle);stroke:var(--mm-idle-stroke);stroke-width:.8;stroke-linejoin:round;transition:fill .15s,stroke .15s}
+.mm-region.mm-primary path{fill:var(--mm-primary);stroke:var(--mm-primary-stroke);stroke-width:1}
+.mm-region.mm-secondary path{fill:var(--mm-secondary);stroke:var(--mm-secondary-stroke);stroke-width:1}
+.mm-heart.mm-off{display:none}
+.muscle-svg.interactive .mm-heart.mm-off{display:inline;opacity:.24}
+.muscle-svg.interactive .mm-heart.mm-off .mm-heart-aura{fill:transparent}
+.muscle-svg.interactive .mm-heart.mm-off .mm-heart-organ{fill:var(--mm-idle);fill-opacity:.55;stroke:var(--mm-body-stroke);stroke-dasharray:2 1.5;stroke-width:1}
+.muscle-svg.interactive .mm-heart.mm-off .mm-heart-vessel{stroke:var(--mm-body-stroke);stroke-width:1;fill:none}
+.muscle-svg.interactive .mm-heart.mm-off .mm-heart-sheen{display:none}
+.mm-heart.mm-primary .mm-heart-aura{fill:var(--mm-primary);fill-opacity:.22}
+.mm-heart.mm-primary .mm-heart-organ{fill:var(--mm-primary);fill-opacity:.62;stroke:var(--mm-primary-stroke);stroke-width:1.25}
+.mm-heart.mm-primary .mm-heart-vessel{fill:none;stroke:var(--mm-primary-stroke);stroke-opacity:.72;stroke-width:1.35;stroke-linecap:round}
+.mm-heart.mm-secondary .mm-heart-aura{fill:var(--mm-secondary);fill-opacity:.20}
+.mm-heart.mm-secondary .mm-heart-organ{fill:var(--mm-secondary);fill-opacity:.58;stroke:var(--mm-secondary-stroke);stroke-width:1.25}
+.mm-heart.mm-secondary .mm-heart-vessel{fill:none;stroke:var(--mm-secondary-stroke);stroke-opacity:.72;stroke-width:1.35;stroke-linecap:round}
+.mm-heart-sheen{fill:none;stroke:#fff;stroke-opacity:.58;stroke-width:1.15;stroke-linecap:round}
+.muscle-svg.interactive [data-muscle]{cursor:pointer}
+.muscle-svg.interactive [data-muscle]:hover path,.muscle-svg.interactive [data-muscle]:focus-visible path{filter:brightness(1.08)}
+.mm-caption{font:700 9.5px/1 Arial,sans-serif;letter-spacing:1.1px;fill:var(--muted)}
+.mm-summary{margin-top:12px}
+.mm-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;min-width:0}
+.mm-chip{font-size:11px;font-weight:650;padding:3px 8px;border-radius:6px;line-height:1.35}
+.mm-chip-primary{background:color-mix(in srgb,var(--mm-primary) 14%,var(--panel));color:var(--mm-primary-stroke);border:1px solid color-mix(in srgb,var(--mm-primary) 34%,transparent)}
+.mm-chip-secondary{background:color-mix(in srgb,var(--mm-secondary) 13%,var(--panel));color:var(--mm-secondary-stroke);border:1px solid color-mix(in srgb,var(--mm-secondary) 34%,transparent)}
+:root[data-theme=dark] .mm-chip-primary{color:#ffb4ac}
+:root[data-theme=dark] .mm-chip-secondary{color:#b8d5ff}
+.mm-none{font-size:12px;color:var(--muted)}
+.mm-help{font-size:12px;margin:0!important}
+.mm-checklist{max-height:35dvh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:grid;gap:8px;background:var(--page)}
+.mm-group{border:0;margin:0;padding:0;min-width:0}
+.mm-group legend{font-size:11px;font-weight:750;color:var(--muted);padding:4px 0;letter-spacing:.02em}
+.mm-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:2px 0;min-height:44px}
+.mm-name{font-size:12px;font-weight:600;color:var(--ink);min-width:0}
+.mm-checks{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.mm-check{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap}
+.mm-check input{width:17px;height:17px;margin:0}
+.mm-check-primary input{accent-color:var(--mm-primary)}
+.mm-check-secondary input{accent-color:var(--mm-secondary)}
+.mm-check-primary{color:var(--mm-primary-stroke)}
+.mm-check-secondary{color:var(--mm-secondary-stroke)}
+:root[data-theme=dark] .mm-check-primary{color:#ffb4ac}
+:root[data-theme=dark] .mm-check-secondary{color:#b8d5ff}
+@media(pointer:coarse){.mm-edit-btn{min-height:44px}}

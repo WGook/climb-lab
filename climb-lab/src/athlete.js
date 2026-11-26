@@ -2,6 +2,7 @@ import { requireWriter,canWrite } from './storage-owner.js';
 import { dateOf, linkedSession, localDay, sessionDay, validEntryId, validateCalendarEntry } from './calendar-domain.js';
 import { normalizeReferenceUrl } from './reference-url.js';
 import {validateIntensityOverride} from './data/intensity.js';
+import {defaultMuscleTargets,sameMuscleTargets,validateMuscleOverride} from './data/muscles.js';
 import { sequence, exerciseById } from './domain.js';
 import { isCustomId,validTargetLoad,validateCustomGroup,customModeLabels } from './custom-domain.js';
 
@@ -23,7 +24,7 @@ const str = (v, max=500) => typeof v === 'string' && v.length <= max;
 const bounded = (v,min,max) => finite(v) && v >= min && v <= max;
 const check = (ok, msg='백업의 데이터 형식을 확인해 주세요.') => { if (!ok) throw new Error(msg); };
 const clone = o => JSON.parse(JSON.stringify(o));
-const fresh = () => ({version:2, prefs:clone(prefs), exerciseNotes:{}, intensityOverrides:{}, customGroups:[], calendarEntries:[], history:[], active:null, favorites:[], recent:[], legacy:null});
+const fresh = () => ({version:2, prefs:clone(prefs), exerciseNotes:{}, intensityOverrides:{}, muscleOverrides:{}, customGroups:[], calendarEntries:[], history:[], active:null, favorites:[], recent:[], legacy:null});
 const uid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 let warning='';
 export const storageWarning = () => warning;
@@ -136,6 +137,9 @@ function validateStore(s) {
   if(s.intensityOverrides===undefined)s.intensityOverrides={};
   check(isObject(s.intensityOverrides));
   for(const [address,value] of Object.entries(s.intensityOverrides))validateIntensityOverride(address,value);
+  if(s.muscleOverrides===undefined)s.muscleOverrides={};
+  check(isObject(s.muscleOverrides));
+  for(const [id,value] of Object.entries(s.muscleOverrides))s.muscleOverrides[id]=validateMuscleOverride(id,value);
   if(s.exerciseNotes===undefined)s.exerciseNotes={};
   check(isObject(s.exerciseNotes));
   for(const [id,entry] of Object.entries(s.exerciseNotes)){
@@ -510,6 +514,16 @@ export function saveIntensityLevel(id,key,values,previous){
     else delete s.intensityOverrides[address];
   });
 }
+export function saveMuscleTargets(id,value,previous){
+  const clean=validateMuscleOverride(id,value);
+  const base=defaultMuscleTargets(id);
+  return mutate(s=>{
+    if(previous!==undefined)check(JSON.stringify(s.muscleOverrides[id]??null)===JSON.stringify(previous),
+      '다른 화면에서 이 타깃 부위를 바꿨습니다. 편집 창을 닫고 다시 열어 주세요.');
+    if(sameMuscleTargets(clean,base))delete s.muscleOverrides[id];
+    else s.muscleOverrides[id]=clean;
+  });
+}
 export function saveExerciseNote(id,note,reference){
   check(Object.hasOwn(exerciseById,id) && str(note,4000) && typeof reference==='string','운동과 메모 길이를 확인하세요.');
   const entry={note:note.trim(),url:normalizeReferenceUrl(reference)};
@@ -536,6 +550,7 @@ export function importBackup(raw){
     customGroups:[...current.customGroups,...data.customGroups.filter(g=>!groupIds.has(g.id))],
     exerciseNotes:{...data.exerciseNotes,...current.exerciseNotes},
     intensityOverrides:{...data.intensityOverrides,...current.intensityOverrides},
+    muscleOverrides:{...data.muscleOverrides,...current.muscleOverrides},
     active:current.active || (byId.has(data.active?.id)?null:data.active),
     history:[...byId.values()].sort((a,b)=>b.endAt-a.endAt),favorites:[...new Set([...current.favorites,...data.favorites])],
     recent:[...new Set([...current.recent,...data.recent])].slice(0,49),legacy:current.legacy||data.legacy};

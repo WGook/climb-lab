@@ -246,6 +246,30 @@ async function checkIntensityGuide(page) {
   await route(page,'exercise/bike');
   await page.locator('section[data-intensity-guide] tbody tr').first().waitFor();
   assert.equal(await page.locator('.prescription-big').count(),0);
+  // Verify anatomical muscle map: cardio bike shows translucent primary heart, custom edit updates SVG & persists.
+  const musclePanel=page.locator('[data-muscle-panel]');
+  await musclePanel.locator('.mm-heart.mm-primary').waitFor();
+  assert.equal(await musclePanel.locator('[data-muscle="quads"].mm-primary').count(),1);
+  await route(page,'exercise/pull');
+  await musclePanel.locator('[data-muscle="lats"].mm-primary').waitFor();
+  assert.equal(await musclePanel.locator('[data-muscle="biceps"].mm-secondary').count(),1);
+  assert.equal(await musclePanel.locator('.mm-heart.mm-off').count(),1);
+  await musclePanel.locator('[data-edit-muscles]').click();
+  const mDialog=page.locator('dialog[open]');
+  await mDialog.locator('input[data-mm-role="primary"][value="biceps"]').check();
+  await mDialog.locator('input[data-mm-role="secondary"][value="cardio"]').check();
+  await mDialog.locator('.mm-preview .mm-heart.mm-secondary').waitFor();
+  await layout(page);
+  await mDialog.getByText('내 설정 저장').click();
+  await page.reload();
+  await musclePanel.locator('[data-muscle="biceps"].mm-primary').waitFor();
+  await musclePanel.locator('.mm-heart.mm-secondary').waitFor();
+  assert.match(await musclePanel.innerText(),/내 설정/);
+  await musclePanel.locator('[data-edit-muscles]').click();
+  await mDialog.locator('[data-muscle-default]').click();
+  await mDialog.getByText('내 설정 저장').click();
+  await musclePanel.locator('[data-muscle="biceps"].mm-secondary').waitFor();
+  assert.equal(await musclePanel.locator('.mm-heart.mm-off').count(),1);
 }
 async function allMedia(page) {
   const pending=[];
