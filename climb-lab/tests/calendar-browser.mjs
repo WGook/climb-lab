@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
 import {chromium,webkit} from 'playwright';
 
 const base=process.env.CLIMB_TEST_URL||'http://127.0.0.1:4173/';
+const scanner='/usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner';
 for(const [name,engine] of Object.entries({chromium,webkit})){
-  const browser=await engine.launch();
+  const env=name==='webkit' && process.platform==='linux' ? {...process.env,
+    WEBKIT_GST_DISABLE_GL_SINK:'1',WEBKIT_GST_DMABUF_SINK_DISABLED:'1',
+    ...(existsSync(scanner)?{GST_PLUGIN_SCANNER:scanner}:{})} : process.env;
+  const browser=await engine.launch({env});
   try{
-    const context=await browser.newContext({locale:'ko-KR',timezoneId:'Asia/Seoul',viewport:{width:name==='webkit'?375:390,height:750},isMobile:true,hasTouch:true});
+    const context=await browser.newContext({locale:'ko-KR',timezoneId:'Asia/Seoul',viewport:{width:name==='webkit'?375:390,height:750},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.setDefaultTimeout(8000);

@@ -16,5 +16,8 @@ for(const entry of Object.values(mediaById).filter(m=>m.src)){
 const files=(await walk(output)).map(f=>f.slice(output.length+1)).filter(p=>(!p.startsWith('media/exercises/')||p.endsWith('/poster.webp'))&&!p.endsWith('.txt')).sort();
 const hash=createHash('sha256');for(const f of files)hash.update(await readFile(path.join(output,f)));
 const sw=await readFile('scripts/worker.template.js','utf8');hash.update(sw);
-await writeFile('dist/sw.js',sw.replace('CORE_VERSION',hash.digest('hex').slice(0,14)).replace('CORE_FILES',JSON.stringify(files.map(f=>'./'+f))));
+const tgu=mediaById.tgu;
+await writeFile('dist/sw.js',sw.replace('CORE_VERSION',hash.digest('hex').slice(0,14))
+ .replace('CORE_FILES',JSON.stringify(files.map(f=>'./'+f)))
+ .replace('TGU_MEDIA_FILES',JSON.stringify([tgu.src,tgu.fallbackSrc,tgu.poster])));
 console.log('Built dist with '+files.length+' offline core files.');

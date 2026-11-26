@@ -3,6 +3,7 @@ import { buildCustomPlan, customModeLabels } from './custom-domain.js';
 import { readStore, saveCustomGroup, deleteCustomGroup } from './athlete.js';
 import { esc, icon, modal, notify } from './ui.js';
 import { targetLoadLabel } from './load-targets.js';
+import { intensityGuide } from './data/intensity.js';
 
 const sideLabels = {
   bilateral: '양측 함께',
@@ -69,7 +70,7 @@ function orderButtons(kind, index, total, name) {
     esc(name) + ' 아래로 이동" ' + (index + 1 === total ? 'disabled' : '') + '>↓</button><button type="button" class="cg-remove" data-remove-' +
     kind + ' aria-label="' + esc(name) + ' 삭제">' + icon('close', 15) + '</button></div>';
 }
-function showExercise(ex, index, block) {
+function showExercise(ex, index, block, savedGuides) {
   const info = exerciseById[ex.exerciseId];
   const target = ex.targetLoad;
   const isTime = ex.countType === 'time';
@@ -90,10 +91,12 @@ function showExercise(ex, index, block) {
     esc(info.nameKo) + '</strong><small>' + esc(info.nameEn) + ' · ' + esc(info.equipment) + '</small></div>' +
     orderButtons('exercise', index, block.exercises.length, info.nameKo) + '</div><div class="cg-fields">' + inputFields.join('') +
     '</div>' + (target && target.type !== 'bodyweight' ? '<small class="cg-load-basis">' + esc(info.loadBasis) + '</small>' : '') +
+    (savedGuides.has(ex.exerciseId) && (roundBased(block.mode) || (block.mode==='time')===timedExercises.has(ex.exerciseId))?
+      '<button class="soft-btn" type="button" data-use-level>'+icon('book',15)+'내 강도 설정 불러오기</button>':'')+
     (gate ? '<label class="cg-gate"><input type="checkbox" data-ex-field="safetyAcknowledged" ' + (ex.safetyAcknowledged?'checked ':'') +
       'required><span>' + esc(gate) + ' 선택 조건을 확인했습니다.</span></label>' : '') + '</section>';
 }
-function showBlock(block, i, count) {
+function showBlock(block, i, count, savedGuides) {
   const group = roundBased(block.mode);
   return '<section class="cg-block" data-block-index="' + i + '"><div class="cg-block-head"><div class="cg-block-title"><span>' +
     icon(group ? 'cycle' : block.mode === 'time' ? 'clock' : 'dumbbell',18) + '</span><h3>블록 ' + (i+1) + '</h3></div>' +
@@ -103,7 +106,7 @@ function showBlock(block, i, count) {
     numericField(group?'라운드 후 휴식 (초)':'세트 간 휴식 (초)','block','restSec',block.restSec,0,3600) +
     (block.mode==='wod'?numericField('타임캡 (초)','block','timeCapSec',block.timeCapSec,1,36000,{optional:true}):'')+
     '</div><p class="cg-block-hint">' + blockHints[block.mode] + '</p><div class="cg-exercises">' +
-    block.exercises.map((ex, pos)=>showExercise(ex,pos,block)).join('') + '</div><button class="cg-add-exercise" type="button" data-add-exercise>' +
+    block.exercises.map((ex, pos)=>showExercise(ex,pos,block,savedGuides)).join('') + '</div><button class="cg-add-exercise" type="button" data-add-exercise>' +
     icon('library',16) + ' 운동 선택</button></section>';
 }
 function picker(onPick) {
@@ -154,6 +157,8 @@ function confirmation(title, text, action, onConfirm) {
   });
 }
 function editor(root, ctx, group) {
+  const overrides=readStore().intensityOverrides;
+  const savedGuides=new Set(Object.keys(overrides).map(key=>key.split('/')[0]));
   const key=draftPrefix+(group?.id||'new');
   const recovered=readDraft(key,group);
   const draft=recovered || (group ? copy(group) : {id:uid('custom'),name:'',blocks:[defaultBlock()]});
@@ -192,7 +197,7 @@ function editor(root, ctx, group) {
       (group?'그룹 편집':'새 그룹 만들기')+'</h1><p>운동과 진행 방식을 블록별로 구성하세요.</p></header>' +
       '<form data-custom-form><label class="cg-name cg-field"><span>그룹 이름</span><input name="groupName" maxlength="80" required ' +
       'placeholder="예: 주말 파워 훈련" value="'+esc(draft.name)+'"></label><div class="section-heading cg-heading"><h2>훈련 구성</h2><span>' +
-      draft.blocks.length+'개 블록</span></div><div class="cg-blocks">'+draft.blocks.map((b,index)=>showBlock(b,index,draft.blocks.length)).join('')+
+      draft.blocks.length+'개 블록</span></div><div class="cg-blocks">'+draft.blocks.map((b,index)=>showBlock(b,index,draft.blocks.length,savedGuides)).join('')+
       '</div><button type="button" class="soft-btn cg-add-block" data-add-block>'+icon('layers',16)+' 블록 추가</button>' +
       '<div class="cg-footer"><span data-draft-status aria-live="polite">'+(dirty?(draftStored?'이 탭에 임시 저장됨':'현재 화면에서 편집 중'):'')+
       '</span><button type="button" class="soft-btn" data-discard>취소</button><button class="primary-btn" data-save-custom type="submit">'+
@@ -252,6 +257,26 @@ function editor(root, ctx, group) {
     const bi=Number(blockIndex),block=draft.blocks[bi];
     const rowIndex=button.closest('[data-ex-index]')?.dataset.exIndex;
     const ei=rowIndex===undefined?-1:Number(rowIndex);
+    if(button.hasAttribute('data-use-level')){
+      const ex=block.exercises[ei],guide=intensityGuide(ex.exerciseId,overrides);
+      const levels=guide.levels.filter(row=>Object.hasOwn(overrides,ex.exerciseId+'/'+row.key));
+      const single=block.exercises.length===1 && !roundBased(block.mode);
+      modal('내 강도 설정 불러오기','<p>'+esc(exerciseById[ex.exerciseId].nameKo)+' · 범위는 시작값으로 채웁니다.'+
+        (single?'':' 세트와 라운드 수는 블록에서 정합니다.')+'</p><div class="option-list">'+levels.map((row,i)=>
+        '<button type="button" data-copy-tier="'+i+'"><span><strong>'+esc(row.label)+'</strong><small>'+row.amount[0]+guide.unit+
+        (single?' × '+row.sets[0]+'세트':'')+' · RPE '+row.effort[0]+' · '+esc(targetLoadLabel(row.targetLoad))+'</small></span>'+icon('chev',14)+'</button>').join('')+'</div>',dialog=>{
+        dialog.querySelectorAll('[data-copy-tier]').forEach(b=>b.onclick=()=>{
+          const row=levels[Number(b.dataset.copyTier)],timed=guide.unit!=='회';
+          ex.countType=timed?'time':'rep';ex.reps=timed?null:row.amount[0];
+          ex.durationSec=timed?Math.round(row.amount[0]*(guide.unit==='분'?60:1)):null;
+          ex.sideMode=guide.sideMode;ex.rpe=row.effort[0];ex.targetLoad=copy(row.targetLoad);
+          if(single)block.rounds=row.sets[0];
+          dialog.close();preserve();draw();
+          root.querySelector('[data-block-index="'+bi+'"] [data-ex-index="'+ei+'"] [data-use-level]').focus({preventScroll:true});
+        });
+      });
+      return;
+    }
     if(button.hasAttribute('data-add-exercise')){
       if(block.exercises.length>=49){notify('한 블록에는 최대 49개 운동을 추가할 수 있습니다.');return;}
       picker(id=>{block.exercises.push(newExercise(id,block.mode));preserve();draw();

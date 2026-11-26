@@ -4,8 +4,9 @@ import { buildPlan,recommend } from '../src/domain.js';
 import {
   beginSession,readStore,stepDone,stepKey,doneCount,logSet,controlTimer,elapsedMs,toggleSession,moveTo,finishSession,
   reopenSession,rawBackup,exportCsv,importBackup,preImportBackup,updatePrefs,toggleFavorite,markViewed,clearLocal,
-  storageWarning,updateHistory,replaceBlock,saveDraft,skipCurrent,saveExerciseNote
+  storageWarning,updateHistory,replaceBlock,saveDraft,skipCurrent,saveExerciseNote,saveIntensityLevel
 } from '../src/athlete.js';
+import {intensityGuide} from '../src/data/intensity.js';
 const mem=new Map();
 Object.defineProperty(globalThis,'localStorage',{value:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)},configurable:true});
 beforeEach(()=>{clearLocal();mem.clear();});
@@ -13,6 +14,35 @@ const active=()=>readStore().active;
 const start=(g='A',options={},at=10_000)=>beginSession(buildPlan(g,options),{},at);
 function select(a,id,setNo=1){const pos=a.steps.findIndex(p=>p.exerciseId===id&&p.setNo===setNo);assert.ok(pos>=0);moveTo(a.id,pos,30_000);return active().steps[pos];}
 function record(a,p,data={},at=40_000){return logSet(a.id,stepKey(p),data,at);}
+test('personal intensity rows keep independent loads and ranges through backup, merge and reset',()=>{
+  const plan=start('B').plan;
+  const old=JSON.parse(rawBackup());delete old.intensityOverrides;
+  const load={type:'external',value:0,unit:'kg'};
+  saveIntensityLevel('tgu','light',{amount:[2,3],effort:[4,4.5],sets:[1,1],targetLoad:load});
+  const first=rawBackup();
+  assert.throws(()=>saveIntensityLevel('tgu','light',{},null),/다른 화면/);
+  assert.equal(rawBackup(),first);
+  assert.deepEqual(readStore().intensityOverrides,{'tgu/light':{amount:[2,3],effort:[4,4.5],targetLoad:load}});
+  clearLocal();importBackup(first);
+  assert.deepEqual(intensityGuide('tgu',readStore().intensityOverrides).levels[0].targetLoad,load);
+  saveIntensityLevel('tgu','light',{targetLoad:{type:'bodyweight',value:null,unit:'lb'}});
+  saveIntensityLevel('tgu','standard',{amount:[4,5]});
+  saveIntensityLevel('bike','cardio',{amount:[10.5,15]});
+  importBackup(first);importBackup(JSON.stringify(old));
+  assert.equal(readStore().intensityOverrides['tgu/light'].targetLoad.type,'bodyweight');
+  assert.deepEqual(readStore().intensityOverrides['tgu/standard'].amount,[4,5]);
+  assert.deepEqual(readStore().active.plan,plan);
+  saveIntensityLevel('tgu','light',{});
+  assert.equal(readStore().intensityOverrides['tgu/light'],undefined);
+  assert.deepEqual(intensityGuide('tgu',readStore().intensityOverrides).levels[0],intensityGuide('tgu').levels[0]);
+  const raw=rawBackup();
+  for(const [key,value] of [['skip/light',{}],['pogo/light',{}],['pull/heavy',{amount:[6,3]}],
+    ['tgu/light',{sets:[0,1]}],['bike/cardio',{effort:[5.5,11]}],['pull/heavy',{amount:[4.5,6]}],
+    ['warm/warmup',{targetLoad:{type:'assisted',unit:'kg',value:null}}],['tgu/light',{label:'invalid'}]]){
+    const invalid=JSON.parse(raw);invalid.intensityOverrides[key]=value;
+    assert.throws(()=>importBackup(JSON.stringify(invalid)));assert.equal(rawBackup(),raw);
+  }
+});
 test('timestamps survive reload, pause, rest extensions and idle background intervals',()=>{
   const a=start(),p=select(a,'pull');
   controlTimer(a.id,'work','start',0,30_000);

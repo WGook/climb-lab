@@ -7,7 +7,7 @@ CLIPS = {
     'wind': (6.,[-.35,.15,1.],[.045,.84,.005],1.96, ['하프 닐링 지지','옆으로 힌지','도달 위치','몸통 복귀'],[0,.7,2.65,3.6]),
     'oneswing': (3.,[-1.,.18,-.24],[0,.90,.17],2.13,['백스윙','고관절 신전','전방 부유','힌지 복귀'],[0,.42,1.05,1.55]),
     'halo': (8.,[-.36,.23,1.],[0,.995,.03],2.18,['얼굴 앞 준비','옆과 머리 뒤','반대쪽에서 앞으로','반대 방향 순환'],[0,.6,2.3,4.]),
-    'tgu': (27.,[.93,.29,.59],[0,.91,.025],2.38,['누워서 양손 준비','한 팔 지지','반대 팔꿈치 지지','손바닥 지지','엉덩이 들기','다리 스윕','하프 닐링','일어서기','런지와 지지 복귀','누운 자세로 복귀'],[0,1.4,3.0,4.5,6.0,7.5,9.,11.,14.1,22.5])
+    'tgu': (27.,[.80,.30,.72],[0,.91,.025],2.38,['누워서 양손 준비','케틀벨 한 손 고정','반대 팔꿈치 지지','손바닥 지지','엉덩이 들기','다리 스윕','하프 닐링','일어서기','런지와 지지 복귀','누운 자세로 복귀'],[0,1.4,3.0,4.5,6.0,7.5,9.,11.,14.1,22.5])
 }
 
 
@@ -113,34 +113,16 @@ def tgu(h,t):
     stage=(1-f)*j+f*k
     ankle_angle=np.interp(stage,[0,4,5,6,7,8],[-61,-61,-26,115,115,0])
     ankle[1]=h.foot_height('L',ankle_angle)
+    knee_pole=(1-f)*pole[j]+f*pole[k]
     if 5<stage<6:
-        arc=np.sin((stage-5)*np.pi)
-        ankle+=V([.23*arc,.075*arc,0])
+        # Fold the leg under the raised hip. Keep the knee directed forward
+        # while the foot passes laterally under the body and behind the pelvis.
+        sweep_arc=np.sin((stage-5)*np.pi)
+        ankle+=V([.13*sweep_arc,.065*sweep_arc,0])
+        knee_pole+=V([.14,.02,.80])*sweep_arc
     if 7<stage<8:
         ankle[1]+=.12*np.sin((stage-7)*np.pi)
-    if 5<stage<6:
-        # The sweeping leg is unloaded. Drive its two directions directly
-        # to avoid the inverse-kinematics pole flipping under the pelvis.
-        q=stage-5
-        upper_dir=unit((1-q)*V([.222,.202,.954])+q*V([.129,-.988,.084])+V([.28*np.sin(q*np.pi),0,0]))
-        azimuth=np.deg2rad(-29.26+216.85*q)
-        lower_y=-.89*(1-q)+.246*q
-        lower_dir=V([np.sin(azimuth)*np.sqrt(1-lower_y**2),lower_y,np.cos(azimuth)*np.sqrt(1-lower_y**2)])
-        hip=h.joint('upperleg01.L')
-        femur=h.head['lowerleg01.L']-h.head['upperleg01.L']
-        shin=h.head['foot.L']-h.head['lowerleg01.L']
-        knee=hip+upper_dir*np.linalg.norm(femur)
-        min_height=h.foot_height('L',ankle_angle)+.045*np.sin(q*np.pi)
-        if knee[1]+lower_dir[1]*np.linalg.norm(shin)<min_height:
-            ly=np.clip((min_height-knee[1])/np.linalg.norm(shin),-.99,.99)
-            horizontal=unit(lower_dir*V([1,0,1]))
-            lower_dir=horizontal*np.sqrt(1-ly*ly)+ly*Y
-        end=knee+lower_dir*np.linalg.norm(shin)
-        h.segment('upperleg01.L',orient(femur,X,upper_dir,X),hip)
-        h.segment('lowerleg01.L',orient(shin,X,lower_dir,X),knee)
-        h.segment('foot.L',rot(X,ankle_angle),end)
-    else:
-        h.leg('L',ankle,(1-f)*pole[j]+f*pole[k],rot(X,ankle_angle))
+    h.leg('L',ankle,knee_pole,rot(X,ankle_angle))
     h.leg('R',[-.148,.073,.342],[-.12,.58,.9])
     sh=upper(h,'R')
     stage=(1-f)*j+f*k
@@ -150,19 +132,40 @@ def tgu(h,t):
     # A fixed left palm supports the roll-to-hand, bridge and leg sweep.
     contact=V([.49,.023,-.117])
     reach_ground=np.clip(stage,0,1)*(1-np.clip(stage-6,0,1))
-    palm=(1-reach_ground)*(grip+V([.044,0,0]) if stage<1 else v[6:9])+reach_ground*contact
-    handdir=unit(reach_ground*Z+(1-reach_ground)*V([.03,-1,.15]))
+    palm=(1-reach_ground)*(grip+V([.054,-.028,-.021]) if stage<1 else v[6:9])+reach_ground*contact
+    free_direction=V([-.83,.32,-.24]) if stage<1 else V([.03,-1,.15])
+    handdir=unit(reach_ground*Z+(1-reach_ground)*free_direction)
     w,along,ac,normal,offset=h.handinfo('L')
-    if reach_ground>.98:
-        across=orient(along,normal,Z,-Y)@ac
-    else:
-        across=unit(V([-.85,.12,.22]))
+    ground_across=orient(along,normal,Z,-Y)@ac
+    free_across=V([.18,.06,-.98]) if stage<1 else V([-.85,.12,.22])
+    across=unit((1.-reach_ground)*free_across+reach_ground*ground_across)
     # At the elbow-support stage the upper arm pivots down to the mat.
     release=ease(min(1,stage))
     prop=np.clip(stage-2,0,1)
-    elbowpole=unit((1-release)*V([1.,-.21,-.42])+release*((1-prop)*V([.45,-.98,-.23])+prop*V([.60,-.15,-.82])))
-    h.arm('L',palm,handdir,across,elbowpole,'support' if reach_ground>.98 else False,elbow_floor=.046)
-    return grip,rot(Z,-40)
+    elbowpole=unit((1-release)*V([.70,.93,.48])+release*((1-prop)*V([.45,-.98,-.23])+prop*V([.60,-.15,-.82])))
+    finger_curl=.48*(1-release)
+    h.arm('L',palm,handdir,across,elbowpole,'support' if reach_ground>.98 else finger_curl,elbow_floor=.046)
+    # The handle follows the line of the knuckles; the body rests behind the wrist.
+    _,along,ac,palm,_=h.handinfo('R')
+    hand=h.R['wrist.R']
+    # Oppose the thumb across the grip toward the flexed index finger.
+    for joint,(side,up,forward) in enumerate(((.35,.64,.70),(-.08,.78,.61),(-.75,.49,-.25)),1):
+        bone=f'finger1-{joint}.R'
+        aim=hand@unit(ac*side+along*up+palm*forward)
+        origin=h.joint(bone)
+        h.segment(bone,orient(h.tail[bone]-h.head[bone],ac,aim,hand@ac),origin)
+    bell=orient(X,Y,hand@ac,unit(V([0,.70,1.02])))
+    head=h.joint('head')
+    look=trunk.T@unit(grip-head)
+    gaze=1.-ease(max(0.,stage-6.)/2.)
+    yaw=np.clip(np.rad2deg(np.arctan2(look[0],look[2])),-28.,28.)
+    pitch=np.clip(-np.rad2deg(np.arcsin(np.clip(look[1],-1.,1.))),-17.,16.)
+    h.segment('head',trunk@rot(Y,yaw*gaze)@rot(X,pitch*gaze),head)
+    return grip+hand@(.006*palm-.004*along),bell
 
 
 MOTIONS = {f.__name__:f for f in (bottom,wind,oneswing,halo,tgu)}
+
+
+def media_subdir(name):
+    return 'tgu/v2' if name == 'tgu' else name

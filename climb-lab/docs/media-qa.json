@@ -49,19 +49,19 @@
   },
   "tgu": {
     "frames": 648,
-    "bytes": 797220,
+    "bytes": 1358265,
     "minPixel": [
-      64,
-      28
+      40,
+      58
     ],
     "maxPixel": [
-      522,
-      689
+      536,
+      662
     ],
-    "floorMinMm": -4.6,
-    "maxMeshStepMm": 150.5,
-    "webmBytes": 1138945,
-    "posterBytes": 8542
+    "floorMinMm": 0.0,
+    "maxMeshStepMm": 87.9,
+    "webmBytes": 1145080,
+    "posterBytes": 12396
   },
   "halo": {
     "frames": 192,

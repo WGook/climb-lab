@@ -44,7 +44,8 @@ export function dateText(value=Date.now(),long=false){const d=new Date(value);re
 export function modal(title,html,onMount){
  const d=document.querySelector('#dialog');
  if(d.open)d.close();
- d.innerHTML='<div class="modal-top"><h2>'+esc(title)+'</h2><button class="icon-btn" aria-label="닫기" data-close>'+icon('close')+'</button></div>'+html;
+ d.setAttribute('aria-labelledby','dialog-title');
+ d.innerHTML='<div class="modal-top"><h2 id="dialog-title">'+esc(title)+'</h2><button class="icon-btn" aria-label="닫기" data-close>'+icon('close')+'</button></div>'+html;
  d.showModal();d.querySelector('[data-close]').onclick=()=>d.close();
  d.onclick=e=>{if(e.target===d && (e.offsetX<0 || e.offsetY<0 || e.offsetX>d.clientWidth || e.offsetY>d.clientHeight))d.close();};
  onMount?.(d);return d;

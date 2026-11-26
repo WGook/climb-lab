@@ -615,13 +615,13 @@ const draft = {
     "camera": "고정 사선"
   },
   "tgu": {
-    "src": "./media/exercises/tgu/demo.mp4",
-    "fallbackSrc": "./media/exercises/tgu/demo.webm",
-    "fallbackSize": 1138945,
-    "poster": "./media/exercises/tgu/poster.webp",
+    "src": "./media/exercises/tgu/v2/demo.mp4",
+    "fallbackSrc": "./media/exercises/tgu/v2/demo.webm",
+    "fallbackSize": 1145080,
+    "poster": "./media/exercises/tgu/v2/poster.webp",
     "duration": 27.0,
-    "fileSize": 797220,
-    "posterSize": 8542,
+    "fileSize": 1358265,
+    "posterSize": 12396,
     "phases": [
       {
         "label": "누워서 양손 준비",
@@ -629,7 +629,7 @@ const draft = {
         "end": 1.4
       },
       {
-        "label": "한 팔 지지",
+        "label": "케틀벨 한 손 고정",
         "start": 1.4,
         "end": 3.0
       },
@@ -675,6 +675,9 @@ const draft = {
       }
     ],
     "reviewNotes": "오른손 케틀벨과 왼손 지지를 사용한 단계 예시입니다. 손·발의 지지 압력과 체중 이동은 실측하지 않았습니다. 영상 속도는 실제 수행 시간과 다를 수 있습니다.",
+    "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+    "license": "MakeHuman 인체·피부·헤어·근육 체형 CC0 1.0. 운동 장면과 표면 강조는 자체 제작.",
+    "version": "2.0-draft",
     "variant": "오른손 케틀벨 전체 겟업",
     "camera": "지지 팔 쪽 사선"
   },

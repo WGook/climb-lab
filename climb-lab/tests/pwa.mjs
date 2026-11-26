@@ -29,8 +29,25 @@ for(const engine of [chromium,webkit]){
  try{
  const ctx=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route(base,async route=>{
+   const response=await route.fetch();
+   const setup=`<script type="module">
+     const cache=await caches.open('climb-lab-exercise-media-v1');
+     await cache.put('./media/exercises/tgu/demo.mp4',new Response('previous TGU'));
+     await cache.put('./other-saved-media',new Response('preserve'));
+     await import('./src/app.js');
+   </script>`;
+   await route.fulfill({response,body:(await response.text()).replace('<script type="module" src="./src/app.js"></script>',setup)});
+ },{times:1});
  await page.goto(base);await page.evaluate(()=>navigator.serviceWorker.ready);
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ const migrated=await page.evaluate(async m=>{
+   const cache=await caches.open('climb-lab-exercise-media-v1');
+   const result=await Promise.all([m.src,m.fallbackSrc,m.poster].map(async url=>{const r=await cache.match(new URL(url,location.href));return r?(await r.blob()).size:0;}));
+   if(result.includes(0))throw Error('Missing upgraded video: '+JSON.stringify((await cache.keys()).map(r=>r.url)));
+   return {result,old:!!await cache.match('./media/exercises/tgu/demo.mp4'),other:await (await cache.match('./other-saved-media')).text()};
+ },mediaById.tgu);
+ assert.deepEqual(migrated,{result:[mediaById.tgu.fileSize,mediaById.tgu.fallbackSize,mediaById.tgu.posterSize],old:false,other:'preserve'});
  const core=await page.evaluate(async()=>{const name=(await caches.keys()).find(key=>key.includes('-core-'));return (await (await caches.open(name)).keys()).map(r=>new URL(r.url).pathname);});
  assert.ok(core.length>10 && !core.some(p=>p.endsWith('.mp4')));
  await page.goto(base+'#settings');const clip=clips[0];const row=page.locator('.offline-row').nth(0);
@@ -50,6 +67,9 @@ for(const engine of [chromium,webkit]){
  await page.goto(base+'#exercise/pull');
  await page.getByRole('heading',{name:'운동 강도별 추천 횟수'}).waitFor();
  assert.equal(await page.locator('.intensity-table tbody tr').count(),3);
+ await page.locator('[data-level="moderate"]').click();
+ await page.locator('dialog [name="weight"]').fill('0');await page.getByRole('button',{name:'내 설정 저장'}).click();
+ await page.reload();await page.locator('.intensity-table').getByText('0 kg').waitFor();
  await page.goto(base+'#exercise/'+clip.exerciseId);await page.locator('video').waitFor();
  const range=await page.evaluate(async src=>{const r=await fetch(src,{headers:{Range:'bytes=0-99'}});return [r.status,r.headers.get('content-range'),(await r.arrayBuffer()).byteLength];},clip.src);
  assert.equal(range[0],206);assert.equal(range[2],100);

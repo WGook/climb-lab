@@ -1,0 +1,86 @@
+{
+  "systemPack": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "license": "CC0-1.0",
+  "authors": [
+    "MakeHuman Community",
+    "Data Collection AB",
+    "Joel Palmius",
+    "Jonas Hauquier"
+  ],
+  "meshRevision": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "system": {
+    "short02.mhclo": "625736cdb73e6d094df6e5a2df18f371781f1d2cd37b0ae15795c5d7051c3ec2",
+    "short02.mhmat": "2ed04c8aad9c1a35d858ca72091525d32b1da3b61b5a031634dd528fd8530f6d",
+    "short02.obj": "48f979114adfa712165a69cc55c45a70831af1fb3cba8e2a89120f0c87407b64",
+    "short02_diffuse.png": "47fe33831a3929567c733356dd66243116e05df2ace1f884ddca0080b728229f",
+    "young_caucasian_male2.mhmat": "60022513803f7b68f30c4f91235b827ace9d36757dc07bdac157d58b7cbc226d",
+    "young_lightskinned_male_diffuse2.png": "03efe1f6b0ae52429649dcefc9dcaef6058032f874a251169cc3e2ed473c3874"
+  },
+  "muscles": {
+    "l-lowerarm-muscle-incr.target": {
+      "path": "armslegs/l-lowerarm-muscle-incr.target",
+      "sha256": "68511185971789f16fc625788f6abd61bfee61d5580b015745ad4fa7faa83d6b",
+      "strength": 0.52
+    },
+    "l-lowerleg-muscle-incr.target": {
+      "path": "armslegs/l-lowerleg-muscle-incr.target",
+      "sha256": "5c4323925e92e0875d4a3ce5e72db3ee0394dc865183349ac12ac8051dc1bd53",
+      "strength": 0.52
+    },
+    "l-upperarm-muscle-incr.target": {
+      "path": "armslegs/l-upperarm-muscle-incr.target",
+      "sha256": "61440e900b9e65748005e837b129abd48b1cd8fb98a653a2288a1bd3ace810d7",
+      "strength": 0.72
+    },
+    "l-upperarm-shoulder-muscle-incr.target": {
+      "path": "armslegs/l-upperarm-shoulder-muscle-incr.target",
+      "sha256": "0d1994d9d45b5f7b5d4884262514fee53c6fd111bce1cc931a6fcb69f60aa8b6",
+      "strength": 0.68
+    },
+    "l-upperleg-muscle-incr.target": {
+      "path": "armslegs/l-upperleg-muscle-incr.target",
+      "sha256": "f5804422cee551ab197a7e41b4d1a9c25d5f7c2d8277e0615c1b61341bc65647",
+      "strength": 0.52
+    },
+    "r-lowerarm-muscle-incr.target": {
+      "path": "armslegs/r-lowerarm-muscle-incr.target",
+      "sha256": "f4c207478c621e2ac9c0c1e6e1e67803e25a7ee083fe2aa8e31cf831d20d1ab3",
+      "strength": 0.52
+    },
+    "r-lowerleg-muscle-incr.target": {
+      "path": "armslegs/r-lowerleg-muscle-incr.target",
+      "sha256": "e2d438a2ef32948d77316343f7882cfabe5cfe447b8b96bc31131c6812f10792",
+      "strength": 0.52
+    },
+    "r-upperarm-muscle-incr.target": {
+      "path": "armslegs/r-upperarm-muscle-incr.target",
+      "sha256": "cf81df0a8d38bd66742d017dbcfe77f180659dfd61ed3fc94cb25751ccd4417b",
+      "strength": 0.72
+    },
+    "r-upperarm-shoulder-muscle-incr.target": {
+      "path": "armslegs/r-upperarm-shoulder-muscle-incr.target",
+      "sha256": "33d8d39af985071484836ebda826ab50332408256b1e6d2ab2240d480fd00295",
+      "strength": 0.68
+    },
+    "r-upperleg-muscle-incr.target": {
+      "path": "armslegs/r-upperleg-muscle-incr.target",
+      "sha256": "833d03f125d75a933164e69918fdc075080ea453a11091a132f58f3d68f7def8",
+      "strength": 0.52
+    },
+    "stomach-tone-incr.target": {
+      "path": "stomach/stomach-tone-incr.target",
+      "sha256": "0fc4629f4f38b7c83dadc3a1a650f0db6e8c50f974ff57eb920d4881cadcf0d9",
+      "strength": 0.94
+    },
+    "torso-muscle-dorsi-incr.target": {
+      "path": "torso/torso-muscle-dorsi-incr.target",
+      "sha256": "a9eb27874c600716c4ac058caf922671c6556427f00373d0d31c7615d31ded56",
+      "strength": 0.52
+    },
+    "torso-muscle-pectoral-incr.target": {
+      "path": "torso/torso-muscle-pectoral-incr.target",
+      "sha256": "0299c687b73a5e217d00273da99acb8a983c8a83640177062fdc27d20bdce77b",
+      "strength": 0.84
+    }
+  }
+}

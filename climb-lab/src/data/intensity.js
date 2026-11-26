@@ -1,4 +1,5 @@
 import {gateMessages,templateDosesFor} from '../domain.js';
+import {validTargetLoad} from '../custom-domain.js';
 
 // Lighter-load examples are editorial choices for this program. The working
 // prescription and its intensity ceiling come from the original routine.
@@ -64,34 +65,34 @@ const notes={
 function range(value){
   return Array.isArray(value) ? value : [value,value];
 }
-function level(label,effort,amount,sets){
-  return {label,effort:range(effort),amount:range(amount),sets:range(sets)};
+function level(key,label,effort,amount,sets){
+  return {key,label,effort:range(effort),amount:range(amount),sets:range(sets),targetLoad:null};
 }
-function working(label,p){
+function working(key,label,p){
   const amount=p.countType==='time'?[p.durationSec,p.durationMaxSec]:[p.repMin,p.repMax];
-  return level(label,[p.rpeMin,p.rpeMax],amount,[p.setMin,p.setMax]);
+  return level(key,label,[p.rpeMin,p.rpeMax],amount,[p.setMin,p.setMax]);
 }
-export function intensityGuide(id){
+export function intensityGuide(id,overrides={}){
   const profile=byId.get(id);
   if(!profile)return null;
   const doses=templateDosesFor(id),base=doses[0],kind=profile.kind;
   const levels=[];
   if(kind==='cardio' || kind==='warmupTime'){
     if(kind==='cardio'){
-      const warmup=working('가벼운 워밍업',base);
+      const warmup=working('warmup','가벼운 워밍업',base);
       warmup.amount=[base.durationSec,doses.find(p=>p.blockId==='c-warm').durationSec];
-      levels.push(warmup,working('지속 유산소',doses.find(p=>p.blockId==='c-cardio')));
+      levels.push(warmup,working('cardio','지속 유산소',doses.find(p=>p.blockId==='c-cardio')));
     }else{
-      levels.push(working('기본 워밍업',base),working('점프 대체 워밍업',doses.find(p=>p.blockId==='b-reactive')));
+      levels.push(working('warmup','기본 워밍업',base),working('alternative','점프 대체 워밍업',doses.find(p=>p.blockId==='b-reactive')));
     }
   }else if(kind==='strength'){
-    levels.push(level('낮은 강도',[5,6],profile.light,[1,2]),level('중간 강도',7,profile.moderate,2),
-      level('높은 강도',base.rpeMax,[base.repMin,base.repMax],base.setMax));
+    levels.push(level('light','낮은 강도',[5,6],profile.light,[1,2]),level('moderate','중간 강도',7,profile.moderate,2),
+      level('heavy','높은 강도',base.rpeMax,[base.repMin,base.repMax],base.setMax));
   }else if(kind==='conditional'){
-    levels.push(working('동작 확인 후',base));
+    levels.push(working('conditional','동작 확인 후',base));
   }else{
-    levels.push(level(kind==='power'?'기술 연습':'낮은 강도',profile.effort,profile.light,1));
-    const standard=working(kind==='power'?'파워 훈련':'기본 강도',base);
+    levels.push(level('light',kind==='power'?'기술 연습':'낮은 강도',profile.effort,profile.light,1));
+    const standard=working('standard',kind==='power'?'파워 훈련':'기본 강도',base);
     if(id==='halo'){
       const b=doses.find(p=>p.blockId==='b-halo');
       standard.amount=[base.repMin,b.repMax];
@@ -102,7 +103,36 @@ export function intensityGuide(id){
   const duration=base.countType==='time';
   const unit=!duration?'회':['cardio','warmupTime'].includes(kind)?'분':'초';
   if(unit==='분') for(const row of levels)row.amount=row.amount.map(seconds=>seconds/60);
-  return {levels,unit,sideMode:base.sideMode,rest:base.restLabel,kind,
+  return {levels:levels.map(row=>({...row,...overrides[id+'/'+row.key]})),unit,sideMode:base.sideMode,rest:base.restLabel,kind,
     title:'운동 강도별 추천 '+(!duration?'횟수':kind==='hold'?'유지 시간':'운동 시간'),
     cue:[cues[kind],notes[id]].filter(Boolean).join(' '),condition:gateMessages[id]||''};
+}
+
+export function amountLimits(unit){
+  if(unit==='분')return {min:0.1,max:600,step:'any'};
+  return {min:1,max:unit==='초'?36000:10000,step:1};
+}
+
+function validRange(pair,min,max,integer){
+  return Array.isArray(pair) && pair.length===2 && pair.every(n=>Number.isFinite(n) && n>=min && n<=max && (!integer || Number.isInteger(n))) && pair[0]<=pair[1];
+}
+
+export function validateIntensityOverride(address,changes){
+  const [id,key,...extra]=address.split('/');
+  const guide=intensityGuide(id);
+  const row=guide?.levels.find(r=>r.key===key);
+  if(!row || extra.length || !changes || typeof changes!=='object' || Array.isArray(changes) ||
+     Object.keys(changes).some(k=>!['amount','sets','effort','targetLoad'].includes(k))){
+    throw new Error('운동과 강도 설정을 확인해 주세요.');
+  }
+  const limits=amountLimits(guide.unit);
+  if('amount' in changes && !validRange(changes.amount,limits.min,limits.max,limits.step===1))
+    throw new Error('횟수 또는 시간의 시작값과 끝값을 확인해 주세요.');
+  if('sets' in changes && !validRange(changes.sets,1,100,true))
+    throw new Error('세트 수는 1~100 사이에서 작은 값부터 입력해 주세요.');
+  if('effort' in changes && !validRange(changes.effort,0,10,false))
+    throw new Error('RPE는 0~10 사이에서 작은 값부터 입력해 주세요.');
+  if('targetLoad' in changes && !validTargetLoad(changes.targetLoad))
+    throw new Error('중량은 0~3000 사이로 입력하고 단위를 확인해 주세요.');
+  return row;
 }
