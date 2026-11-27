@@ -6,23 +6,24 @@ const tguCurrent=TGU_MEDIA_FILES.map(scoped);
 const tguPrevious=['./media/exercises/tgu/demo.mp4','./media/exercises/tgu/demo.webm','./media/exercises/tgu/poster.webp'].map(scoped);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const core=await caches.open(CORE);await core.addAll(FILES);
+ self.skipWaiting();
  if(tguCurrent[0]===tguPrevious[0])return;
  const media=await caches.open(MEDIA);
  if(await media.match(tguPrevious[0]))await media.addAll(tguCurrent);
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ const media=await caches.open(MEDIA);
  if(tguCurrent[0]!==tguPrevious[0]){
-  const media=await caches.open(MEDIA);
   if(await media.match(tguCurrent[0]))await Promise.all(tguPrevious.filter(url=>!tguCurrent.includes(url)).map(url=>media.delete(url)));
  }
  for(const k of await caches.keys())if(k.startsWith('climb-lab-core-')&&k!==CORE)await caches.delete(k);
  await self.clients.claim();
 })()));
 async function cachedMedia(request){
- const cache=await caches.open(MEDIA),cached=await cache.match(request.url);
+ const cache=await caches.open(MEDIA),cached=await cache.match(request.url,{ignoreSearch:true});
  if(!cached){
   if(new URL(request.url).pathname.endsWith('/poster.webp')){
-   const poster=await (await caches.open(CORE)).match(request.url);if(poster)return poster;
+   const poster=await (await caches.open(CORE)).match(request.url,{ignoreSearch:true});if(poster)return poster;
   }
   try{return await fetch(request);}catch{return new Response(null,{status:503,statusText:'Offline media unavailable'});}
  }
